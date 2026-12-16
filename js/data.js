@@ -12,7 +12,7 @@ const BUDGET_TARGET = 15000000;
  * Untuk mengganti PIN, jalankan hashBackendPin('PIN_BARU') di console browser
  * lalu ganti nilai BACKEND_PIN_HASH di bawah ini.
  */
-const BACKEND_PIN_HASH = '0cca65b2717f515b';
+const BACKEND_PIN_HASH = 'b6a93b75db6bcbbe';
 
 function hashBackendPin(pin) {
   const input = 'apem6171:' + String(pin || '').trim();
