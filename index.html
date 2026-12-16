@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEM PD 6171 — BPS Kota Pontianak</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===================================================================
+       LAYAR PEMBUKA (LOADING SCREEN) — SLOT GIF 1:1 + APEM PD 6171
+       =================================================================== -->
+  <div id="splash-screen" role="status" aria-live="polite">
+    <div class="splash-card">
+      <div class="splash-gif-slot">
+        <!--
+          SLOT GIF 1:1 ANDA:
+          Simpan file animasi GIF rasio 1:1 di folder `assets/loading.gif`.
+          Jika belum tersedia, ikon pixel-art bawaan otomatis ditampilkan.
+        -->
+        <img
+          id="splash-gif"
+          src="assets/loading.gif"
+          alt="Logo Animasi APEM PD 6171"
+          onerror="this.style.display='none'; document.getElementById('splash-fallback').style.display='block';"
+        />
+        <svg id="splash-fallback" class="splash-fallback-svg" style="display:none;" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">
+          <rect x="2" y="2" width="12" height="12" fill="#1e1f20"/>
+          <rect x="2" y="2" width="12" height="2" fill="#4285f4"/>
+          <rect x="4" y="1" width="2" height="2" fill="#e3e3e3"/>
+          <rect x="10" y="1" width="2" height="2" fill="#e3e3e3"/>
+          <rect x="3" y="5" width="2" height="2" fill="#4285f4"/>
+          <rect x="6" y="5" width="2" height="2" fill="#9b72cb"/>
+          <rect x="9" y="5" width="2" height="2" fill="#d96570"/>
+          <rect x="12" y="5" width="1" height="2" fill="#34a853"/>
+          <rect x="3" y="8" width="2" height="2" fill="#34a853"/>
+          <rect x="6" y="8" width="2" height="2" fill="#fbbc04"/>
+          <rect x="9" y="8" width="2" height="2" fill="#24c1e0"/>
+          <rect x="3" y="11" width="5" height="2" fill="#9b72cb"/>
+          <rect x="9" y="11" width="4" height="2" fill="#4285f4"/>
+        </svg>
+      </div>
+      <h1 class="splash-title">APEM PD 6171</h1>
+      <p class="splash-subtitle">
+        Aplikasi Pemantauan dan Evaluasi Perjalanan Dinas 6171<br />
+        BPS Kota Pontianak
+      </p>
+      <div class="splash-bar-wrap">
+        <div id="splash-bar" class="splash-bar-fill"></div>
+      </div>
+      <div id="splash-status" class="splash-status">Memuat master data & matriks kalender...</div>
+    </div>
+  </div>
+
+  <!-- Top Gemini Accent Bar -->
+  <div class="top-accent-strip"></div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-logo-box" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="1" y="1" width="10" height="2" fill="#4285f4"/>
+            <rect x="1" y="4" width="3" height="3" fill="#9b72cb"/>
+            <rect x="5" y="4" width="3" height="3" fill="#d96570"/>
+            <rect x="9" y="4" width="2" height="3" fill="#34a853"/>
+            <rect x="1" y="8" width="5" height="3" fill="#fbbc04"/>
+            <rect x="7" y="8" width="4" height="3" fill="#24c1e0"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">APEM PD <span>6171</span></h1>
+          <div class="brand-sub">Aplikasi Pemantauan dan Evaluasi Perjalanan Dinas • BPS Kota Pontianak</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span class="status-pill" id="backend-status-pill">
+          <span class="status-dot" id="backend-status-dot"></span>
+          <span id="backend-status-text">MODE LOKAL / DEMO</span>
+        </span>
+        <button class="px-btn" id="btn-bgm" type="button" title="Putar/hentikan musik latar 8-bit santai">BGM: OFF</button>
+        <button class="px-btn px-btn-active" id="btn-sfx" type="button" title="Aktifkan/nonaktifkan suara klik lembut">SFX: ON</button>
+        <button class="px-btn" id="btn-theme" type="button" title="Ganti mode Gelap / Terang">TEMA: GELAP</button>
+        <button class="px-btn" id="btn-replay-splash" type="button" title="Tampilkan ulang layar pembuka">↻ INTRO</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <nav class="nav-bar" aria-label="Navigasi Utama">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-tab="tab-matriks" type="button">[1] MATRIKS KALENDER</button>
+      <button class="nav-tab" data-tab="tab-input" type="button">[2] INPUT & RADAR BENTROK</button>
+      <button class="nav-tab" data-tab="tab-log" type="button">[3] LOG & REKAPITULASI</button>
+      <button class="nav-tab" data-tab="tab-backend" type="button">[4] MASTER DATA & BACKEND</button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="app-main">
+
+    <!-- =================================================================
+         TAB 1: MATRIKS KALENDER (HERO WORKSPACE)
+         ================================================================= -->
+    <section id="tab-matriks" class="tab-panel active">
+      <div class="kpi-grid">
+        <div class="kpi-card" style="--kpi-accent: var(--gem-blue);">
+          <div class="kpi-label">TOTAL HARI TRANSLOK (BULAN INI)</div>
+          <div class="kpi-value" id="kpi-total-hari">0 Hari</div>
+          <div class="kpi-sub" id="kpi-total-st">0 surat tugas tercatat</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent: var(--gem-purple);">
+          <div class="kpi-label">PEGAWAI BERTUGAS LAPANGAN</div>
+          <div class="kpi-value" id="kpi-pegawai-aktif">0 / 10</div>
+          <div class="kpi-sub">Pemerataan penugasan BPS 6171</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent: var(--gem-green);">
+          <div class="kpi-label">CAKUPAN KECAMATAN</div>
+          <div class="kpi-value" id="kpi-kecamatan">0 / 6</div>
+          <div class="kpi-sub">Wilayah kerja Kota Pontianak</div>
+        </div>
+        <div class="kpi-card" style="--kpi-accent: var(--gem-gold);">
+          <div class="kpi-label">ESTIMASI SERAPAN TRANSLOK</div>
+          <div class="kpi-value" id="kpi-anggaran">Rp 0</div>
+          <div class="pixel-meter">
+            <div class="pixel-meter-fill" id="kpi-meter-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-panel">
+        <div class="matrix-toolbar">
+          <div class="toolbar-left">
+            <select id="matrix-month" class="px-select" style="width: auto;" aria-label="Pilih Bulan"></select>
+            <select id="matrix-year" class="px-select" style="width: auto;" aria-label="Pilih Tahun"></select>
+            <select id="matrix-filter-emp-team" class="px-select" style="width: auto;" aria-label="Filter Tim Asal Pegawai">
+              <option value="ALL">Semua Tim Pegawai</option>
+            </select>
+            <input id="matrix-search-emp" class="px-input" style="width: 210px;" type="text" placeholder="Cari nama pegawai..." />
+          </div>
+          <div class="toolbar-right">
+            <button id="btn-open-quick-add" class="px-btn px-btn-primary" type="button">+ Tambah Penugasan</button>
+          </div>
+        </div>
+
+        <!-- LEGENDA WARNA RINGKAS BERBASIS 6 TIM PENGAMPU (TEPAT DI BAWAH TOOLBAR & TOMBOL TAMBAH PENUGASAN) -->
+        <div class="team-legend-bar">
+          <div class="team-legend-items" id="team-legend-container">
+            <!-- Diisi dinamis oleh JS: Semua Tim + 6 Tim Pengampu -->
+          </div>
+          <div class="legend-hint">Kode 2 huruf di kotak = kode survei • Arahkan kursor untuk detail</div>
+        </div>
+
+        <div class="matrix-scroll">
+          <table class="pixel-matrix" id="pixel-matrix-table">
+            <thead id="matrix-thead"></thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: INPUT & RADAR BENTROK (FORMULIR BERNOMOR 1–8)
+         ================================================================= -->
+    <section id="tab-input" class="tab-panel">
+      <div class="form-layout">
+        <div class="px-panel">
+          <div class="px-panel-header">
+            <h2 class="px-panel-title">FORMULIR PENUGASAN PERJALANAN DINAS / TRANSLOK</h2>
+            <span style="font-size:13px; color:var(--text-muted);">Validasi bentrok jadwal aktif otomatis</span>
+          </div>
+
+          <form id="assignment-form" novalidate>
+            <div class="form-grid-2">
+              <!-- 1. Filter Tim Pengampu Kegiatan -->
+              <div class="field-group">
+                <label class="field-label" for="f-tim-pengampu">
+                  <span class="field-num">1</span> FILTER TIM PENGAMPU KEGIATAN
+                </label>
+                <select id="f-tim-pengampu" class="px-select"></select>
+              </div>
+
+              <!-- 2. Nama Pegawai -->
+              <div class="field-group">
+                <label class="field-label" for="f-pegawai">
+                  <span class="field-num">2</span> NAMA PEGAWAI
+                </label>
+                <select id="f-pegawai" class="px-select" required></select>
+              </div>
+            </div>
+
+            <!-- 3. Tanggal / Rentang Tanggal -->
+            <div class="field-group">
+              <label class="field-label">
+                <span class="field-num">3</span> TANGGAL / RENTANG TANGGAL KEGIATAN
+              </label>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:6px;">
+                <div class="mode-switch">
+                  <button type="button" class="mode-btn active" id="mode-single">1 HARI</button>
+                  <button type="button" class="mode-btn" id="mode-range">RENTANG TANGGAL</button>
+                </div>
+                <label class="checkbox-row" id="wrap-skip-weekend" style="display:none;">
+                  <input type="checkbox" id="f-skip-weekend" checked />
+                  Lewati Sabtu & Minggu (Hari Kerja Saja)
+                </label>
+              </div>
+              <div class="form-grid-2">
+                <div>
+                  <input type="date" id="f-date-start" class="px-input" required />
+                </div>
+                <div id="wrap-date-end" style="display:none;">
+                  <input type="date" id="f-date-end" class="px-input" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <!-- 4. Kecamatan -->
+              <div class="field-group">
+                <label class="field-label" for="f-kecamatan">
+                  <span class="field-num">4</span> KECAMATAN TUJUAN (KOTA PONTIANAK)
+                </label>
+                <select id="f-kecamatan" class="px-select" required></select>
+              </div>
+
+              <!-- 5. Kelurahan -->
+              <div class="field-group">
+                <label class="field-label" for="f-kelurahan">
+                  <span class="field-num">5</span> KELURAHAN TUJUAN
+                </label>
+                <select id="f-kelurahan" class="px-select" required></select>
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <!-- 6. Nama Kegiatan Survei / Sensus -->
+              <div class="field-group">
+                <label class="field-label" for="f-kegiatan">
+                  <span class="field-num">6</span> NAMA KEGIATAN SURVEI / SENSUS
+                </label>
+                <select id="f-kegiatan" class="px-select" required></select>
+              </div>
+
+              <!-- 7. Sebagai (Peran di Lapangan) -->
+              <div class="field-group">
+                <label class="field-label" for="f-peran">
+                  <span class="field-num">7</span> SEBAGAI (PERAN DI LAPANGAN)
+                </label>
+                <select id="f-peran" class="px-select" required></select>
+              </div>
+            </div>
+
+            <!-- 8. Nomor Surat Tugas -->
+            <div class="field-group">
+              <label class="field-label" for="f-nomor-st">
+                <span class="field-num">8</span> NOMOR SURAT TUGAS (WAJIB)
+              </label>
+              <input
+                type="text"
+                id="f-nomor-st"
+                class="px-input"
+                placeholder="Contoh: B-245/61710/KP.340/12/2026"
+                required
+              />
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+              <button type="submit" id="btn-submit-form" class="px-btn px-btn-primary">SIMPAN PENUGASAN</button>
+              <button type="button" id="btn-reset-form" class="px-btn">RESET FORM</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Radar Bentrok Sidebar -->
+        <div class="px-panel">
+          <div class="px-panel-header">
+            <h2 class="px-panel-title">RADAR DETEKSI BENTROK TRANSLOK</h2>
+          </div>
+
+          <div id="radar-status-box" class="radar-box ok">
+            <h3 class="radar-title" id="radar-status-title">✓ JADWAL AMAN</h3>
+            <div id="radar-status-desc" style="font-size:14px; color:var(--text-secondary);">
+              Pilih pegawai dan tanggal untuk memeriksa potensi tumpang tindih translok.
+            </div>
+            <div id="radar-conflict-list"></div>
+            <div id="radar-action-wrap" style="margin-top:12px; display:none;">
+              <button type="button" id="btn-find-free-date" class="px-btn px-btn-success">
+                CARI TANGGAL KOSONG TERDEKAT
+              </button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px; border-top:2px dashed var(--border-pixel); padding-top:14px;">
+            <div style="font-family:var(--font-pixel-sub); font-size:11px; color:var(--text-secondary); margin-bottom:8px;">
+              RINGKASAN PENUGASAN TERPILIH
+            </div>
+            <div id="form-preview-summary" style="font-size:14px; color:var(--text-primary); line-height:1.6;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: LOG & REKAPITULASI
+         ================================================================= -->
+    <section id="tab-log" class="tab-panel">
+      <div class="charts-grid">
+        <div class="px-panel">
+          <div class="px-panel-header">
+            <h2 class="px-panel-title">REKAPITULASI PEMERATAAN TRANSLOK PEGAWAI</h2>
+          </div>
+          <div id="chart-pegawai"></div>
+        </div>
+
+        <div class="px-panel">
+          <div class="px-panel-header">
+            <h2 class="px-panel-title">SEBARAN KEGIATAN PER 6 KECAMATAN PONTIANAK</h2>
+          </div>
+          <div id="chart-kecamatan"></div>
+        </div>
+      </div>
+
+      <div class="px-panel">
+        <div class="px-panel-header">
+          <h2 class="px-panel-title">LOG DATA PERJALANAN DINAS</h2>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <input type="text" id="log-search" class="px-input" style="width:240px;" placeholder="Cari pegawai, kegiatan, no. ST..." />
+            <button type="button" id="btn-export-csv" class="px-btn px-btn-success">↓ EKSPOR CSV</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>TANGGAL</th>
+                <th>PEGAWAI</th>
+                <th>KEGIATAN SURVEI / SENSUS</th>
+                <th>TIM PENGAMPU</th>
+                <th>SEBAGAI</th>
+                <th>WILAYAH (KEC / KEL)</th>
+                <th>NO. SURAT TUGAS</th>
+                <th>AKSI</th>
+              </tr>
+            </thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: MASTER DATA & BACKEND GOOGLE SPREADSHEET
+         ================================================================= -->
+    <section id="tab-backend" class="tab-panel">
+      <!-- Live Connection Config -->
+      <div class="px-panel">
+        <div class="px-panel-header">
+          <h2 class="px-panel-title">KONEKSI BACKEND GOOGLE SPREADSHEET (APPS SCRIPT WEB APP)</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <div class="field-group" style="flex:1; min-width:280px; margin-bottom:0;">
+            <label class="field-label" for="gas-url-input">URL WEB APP GOOGLE APPS SCRIPT (OPSIONAL — KOSONGKAN UNTUK MODE LOKAL)</label>
+            <input type="url" id="gas-url-input" class="px-input" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <button type="button" id="btn-save-gas-url" class="px-btn px-btn-primary">SIMPAN & SINKRONISASI</button>
+          <button type="button" id="btn-reset-demo" class="px-btn">MUAT ULANG DATA DEMO</button>
+        </div>
+      </div>
+
+      <!-- Master Kegiatan & Master Peran Managers -->
+      <div class="master-grid">
+        <div class="px-panel">
+          <div class="px-panel-header">
+            <h2 class="px-panel-title">PENGELOLA MASTER_KEGIATAN</h2>
+          </div>
+          <form id="form-add-kegiatan" style="display:grid; grid-template-columns:80px 1fr; gap:8px; margin-bottom:12px;">
+            <input type="text" id="mk-kode" class="px-input" maxlength="3" placeholder="Kode" required />
+            <input type="text" id="mk-nama" class="px-input" placeholder="Nama kegiatan survei / sensus baru..." required />
+            <select id="mk-tim" class="px-select" style="grid-column: 1 / -1;"></select>
+            <button type="submit" class="px-btn px-btn-primary" style="grid-column: 1 / -1; justify-content:center;">+ TAMBAH KEGIATAN</button>
+          </form>
+          <div class="table-wrap" style="max-height:280px; overflow-y:auto;">
+            <table class="data-table" style="min-width:100%;">
+              <thead>
+                <tr><th>KODE</th><th>KEGIATAN</th><th>TIM PENGAMPU</th><th>AKSI</th></tr>
+              </thead>
+              <tbody id="master-kegiatan-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="px-panel">
+          <div class="px-panel-header">
+            <h2 class="px-panel-title">PENGELOLA MASTER_PERAN (SEBAGAI)</h2>
+          </div>
+          <form id="form-add-peran" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+            <input type="text" id="mp-nama" class="px-input" placeholder="Nama peran (mis. PPL)" required />
+            <input type="text" id="mp-desc" class="px-input" placeholder="Keterangan singkat..." />
+            <button type="submit" class="px-btn px-btn-primary" style="grid-column: 1 / -1; justify-content:center;">+ TAMBAH PERAN</button>
+          </form>
+          <div class="table-wrap" style="max-height:280px; overflow-y:auto;">
+            <table class="data-table" style="min-width:100%;">
+              <thead>
+                <tr><th>PERAN</th><th>KETERANGAN</th><th>AKSI</th></tr>
+              </thead>
+              <tbody id="master-peran-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Worksheet Schema -->
+      <div class="px-panel">
+        <div class="px-panel-header">
+          <h2 class="px-panel-title">ARSITEKTUR 5 WORKSHEET GOOGLE SPREADSHEET</h2>
+        </div>
+        <div class="schema-grid">
+          <div class="schema-card">
+            <h4>1. Transaksi_Translok</h4>
+            <ul class="schema-cols">
+              <li>ID_Transaksi, Timestamp_Input</li>
+              <li>NIP, Nama_Pegawai, Tim_Asal</li>
+              <li>Tanggal, Kecamatan, Kelurahan</li>
+              <li>ID_Kegiatan, Nama_Kegiatan, Kode_Kegiatan</li>
+              <li>Tim_Pengampu, Warna_Hex</li>
+              <li>Peran, Nomor_Surat_Tugas, Estimasi_Translok</li>
+            </ul>
+          </div>
+          <div class="schema-card">
+            <h4>2. Master_Pegawai</h4>
+            <ul class="schema-cols">
+              <li>NIP</li>
+              <li>Nama_Pegawai</li>
+              <li>Tim_Asal</li>
+              <li>Jabatan</li>
+              <li>Status_Aktif</li>
+            </ul>
+          </div>
+          <div class="schema-card">
+            <h4>3. Master_Wilayah_6171</h4>
+            <ul class="schema-cols">
+              <li>Kode_Kec, Kecamatan (6 Kecamatan)</li>
+              <li>Kode_Kel, Kelurahan (29 Kelurahan)</li>
+              <li>Wilayah resmi Kota Pontianak (6171)</li>
+            </ul>
+          </div>
+          <div class="schema-card">
+            <h4>4. Master_Kegiatan</h4>
+            <ul class="schema-cols">
+              <li>ID_Kegiatan, Kode_2Huruf</li>
+              <li>Nama_Kegiatan</li>
+              <li>Tim_Pengampu, Warna_Hex</li>
+              <li>Tarif_Translok</li>
+            </ul>
+          </div>
+          <div class="schema-card">
+            <h4>5. Master_Peran</h4>
+            <ul class="schema-cols">
+              <li>ID_Peran</li>
+              <li>Nama_Peran (PPL, PML, Koseka, dll.)</li>
+              <li>Deskripsi</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="px-panel-header" style="margin-top:8px;">
+          <h2 class="px-panel-title">KODE GOOGLE APPS SCRIPT (backend/Code.gs)</h2>
+          <button type="button" id="btn-copy-codegs" class="px-btn px-btn-primary">SALIN KODE Code.gs</button>
+        </div>
+        <pre class="code-viewer" id="code-gs-viewer">/**
+ * ============================================================================
+ * APEM PD 6171 — Aplikasi Pemantauan dan Evaluasi Perjalanan Dinas 6171
+ * Backend Google Apps Script (BPS Kota Pontianak)
+ * ============================================================================
+ * Arsitektur 5 Worksheet:
+ *   1. Transaksi_Translok
+ *   2. Master_Pegawai
+ *   3. Master_Wilayah_6171 (6 Kecamatan, 29 Kelurahan Kota Pontianak)
+ *   4. Master_Kegiatan
+ *   5. Master_Peran
+ *
+ * Cara Deploy:
+ *   1. Buat Google Spreadsheet baru, lalu buka Extensions -&gt; Apps Script.
+ *   2. Tempel seluruh kode ini ke file Code.gs dan simpan.
+ *   3. Jalankan fungsi `setupSpreadsheet` satu kali untuk membuat 5 worksheet &amp; data awal.
+ *   4. Klik Deploy -&gt; New deployment -&gt; Web app:
+ *      - Execute as: Me
+ *      - Who has access: Anyone (atau Anyone within bps.go.id)
+ *   5. Salin Web App URL dan tempel di Tab [4] MASTER DATA &amp; BACKEND pada aplikasi web.
+ * ============================================================================
+ */
+
+const SHEETS = {
+  TRANSAKSI: 'Transaksi_Translok',
+  PEGAWAI: 'Master_Pegawai',
+  WILAYAH: 'Master_Wilayah_6171',
+  KEGIATAN: 'Master_Kegiatan',
+  PERAN: 'Master_Peran',
+};
+
+const TEAM_COLORS = {
+  'Tim IPDS': '#4285f4',
+  'Tim Sosial': '#9b72cb',
+  'Tim Distribusi': '#d96570',
+  'Tim Produksi': '#34a853',
+  'Tim Nerwilis': '#fbbc04',
+  'Tim Umum &amp; PST': '#24c1e0',
+};
+
+/**
+ * Jalankan fungsi ini SATU KALI untuk inisialisasi 5 worksheet + data awal BPS Kota Pontianak.
+ */
+function setupSpreadsheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  const definitions = [
+    {
+      name: SHEETS.TRANSAKSI,
+      headers: [
+        'ID_Transaksi', 'Timestamp_Input', 'NIP', 'Nama_Pegawai', 'Tim_Asal',
+        'Tanggal', 'Kecamatan', 'Kelurahan', 'ID_Kegiatan', 'Nama_Kegiatan',
+        'Kode_Kegiatan', 'Tim_Pengampu', 'Warna_Hex', 'Peran',
+        'Nomor_Surat_Tugas', 'Estimasi_Translok', 'Keterangan'
+      ],
+      rows: [],
+    },
+    {
+      name: SHEETS.PEGAWAI,
+      headers: ['NIP', 'Nama_Pegawai', 'Tim_Asal', 'Jabatan', 'Status_Aktif'],
+      rows: [
+        ['199501012018021001', 'Yovi Iswanto Wibowo, S.Tr.Stat.', 'Tim IPDS', 'Ketua Tim IPDS / Statistisi', 'Aktif'],
+        ['199603122019031002', 'Bagus Almahenzar, S.Tr.Stat.', 'Tim IPDS', 'Pranata Komputer / IPDS', 'Aktif'],
+        ['199705202020122003', "Nurul Ni'mah, S.Tr.Stat.", 'Tim IPDS', 'Statistisi IPDS', 'Aktif'],
+        ['198808152011012004', 'Yuni Sriwinarni', 'Tim IPDS', 'Pengolah Data IPDS', 'Aktif'],
+        ['199104102014122005', 'Dwi Rahmawati, S.ST', 'Tim Sosial', 'Ketua Tim Statistik Sosial', 'Aktif'],
+        ['199307222016021006', 'Hendra Kusuma, S.Tr.Stat.', 'Tim Distribusi', 'Statistisi Distribusi', 'Aktif'],
+        ['199011052014031007', 'Rizky Pratama, S.ST', 'Tim Produksi', 'Statistisi Produksi', 'Aktif'],
+        ['199202182015022008', 'Siti Aminah, S.E.', 'Tim Nerwilis', 'Statistisi Nerwilis', 'Aktif'],
+        ['198906252012121009', 'Arif Budiman, S.ST', 'Tim Umum &amp; PST', 'Koordinator PST', 'Aktif'],
+        ['199409142018022010', 'Nadia Kartika, S.Tr.Stat.', 'Tim Sosial', 'Statistisi Sosial', 'Aktif'],
+      ],
+    },
+    {
+      name: SHEETS.WILAYAH,
+      headers: ['Kode_Kec', 'Kecamatan', 'Kode_Kel', 'Kelurahan'],
+      rows: [
+        ['6171010', 'Pontianak Selatan', '6171010001', 'Akcaya'],
+        ['6171010', 'Pontianak Selatan', '6171010002', 'Benua Melayu Darat'],
+        ['6171010', 'Pontianak Selatan', '6171010003', 'Benua Melayu Laut'],
+        ['6171010', 'Pontianak Selatan', '6171010004', 'Kota Baru'],
+        ['6171010', 'Pontianak Selatan', '6171010005', 'Parit Tokaya'],
+        ['6171020', 'Pontianak Timur', '6171020001', 'Banjar Serasan'],
+        ['6171020', 'Pontianak Timur', '6171020002', 'Dalam Bugis'],
+        ['6171020', 'Pontianak Timur', '6171020003', 'Parit Mayor'],
+        ['6171020', 'Pontianak Timur', '6171020004', 'Saigon'],
+        ['6171020', 'Pontianak Timur', '6171020005', 'Tambelan Sampit'],
+        ['6171020', 'Pontianak Timur', '6171020006', 'Tanjung Hilir'],
+        ['6171020', 'Pontianak Timur', '6171020007', 'Tanjung Hulu'],
+        ['6171030', 'Pontianak Barat', '6171030001', 'Pal Lima'],
+        ['6171030', 'Pontianak Barat', '6171030002', 'Sungai Beliung'],
+        ['6171030', 'Pontianak Barat', '6171030003', 'Sungai Jawi Dalam'],
+        ['6171030', 'Pontianak Barat', '6171030004', 'Sungai Jawi Luar'],
+        ['6171040', 'Pontianak Utara', '6171040001', 'Batu Layang'],
+        ['6171040', 'Pontianak Utara', '6171040002', 'Siantan Hilir'],
+        ['6171040', 'Pontianak Utara', '6171040003', 'Siantan Hulu'],
+        ['6171040', 'Pontianak Utara', '6171040004', 'Siantan Tengah'],
+        ['6171050', 'Pontianak Kota', '6171050001', 'Darat Sekip'],
+        ['6171050', 'Pontianak Kota', '6171050002', 'Mariana'],
+        ['6171050', 'Pontianak Kota', '6171050003', 'Sungai Bangkong'],
+        ['6171050', 'Pontianak Kota', '6171050004', 'Sungai Jawi'],
+        ['6171050', 'Pontianak Kota', '6171050005', 'Tengah'],
+        ['6171011', 'Pontianak Tenggara', '6171011001', 'Bangka Belitung Darat'],
+        ['6171011', 'Pontianak Tenggara', '6171011002', 'Bangka Belitung Laut'],
+        ['6171011', 'Pontianak Tenggara', '6171011003', 'Bansir Darat'],
+        ['6171011', 'Pontianak Tenggara', '6171011004', 'Bansir Laut'],
+      ],
+    },
+    {
+      name: SHEETS.KEGIATAN,
+      headers: ['ID_Kegiatan', 'Kode_2Huruf', 'Nama_Kegiatan', 'Tim_Pengampu', 'Warna_Hex', 'Tarif_Translok'],
+      rows: [
+        ['KEG-01', 'WK', 'Pemutakhiran Wilkerstat / Geotagging SLS', 'Tim IPDS', '#4285f4', 170000],
+        ['KEG-02', 'SE', 'Validasi Lapangan Sensus Ekonomi 2026', 'Tim IPDS', '#4285f4', 170000],
+        ['KEG-03', 'SK', 'Survei Angkatan Kerja Nasional (Sakernas)', 'Tim Sosial', '#9b72cb', 170000],
+        ['KEG-04', 'SN', 'Survei Sosial Ekonomi Nasional (Susenas)', 'Tim Sosial', '#9b72cb', 170000],
+        ['KEG-05', 'SH', 'Survei Harga Konsumen (SHK / Inflasi)', 'Tim Distribusi', '#d96570', 170000],
+        ['KEG-06', 'SP', 'Survei Perdagangan &amp; Jasa (VHTL)', 'Tim Distribusi', '#d96570', 170000],
+        ['KEG-07', 'KP', 'Kerangka Sampel Area (KSA) &amp; Ubinan', 'Tim Produksi', '#34a853', 170000],
+        ['KEG-08', 'IM', 'Survei Industri Mikro dan Kecil (IMK)', 'Tim Produksi', '#34a853', 170000],
+        ['KEG-09', 'SKT', 'Survei Khusus Triwulanan PDRB (SKTNP)', 'Tim Nerwilis', '#fbbc04', 170000],
+        ['KEG-10', 'EP', 'Pembinaan Statistik Sektoral &amp; EPSS', 'Tim Umum &amp; PST', '#24c1e0', 170000],
+      ],
+    },
+    {
+      name: SHEETS.PERAN,
+      headers: ['ID_Peran', 'Nama_Peran', 'Deskripsi'],
+      rows: [
+        ['PRN-01', 'PPL', 'Petugas Pendataan Lapangan'],
+        ['PRN-02', 'PML', 'Petugas Pemeriksa Lapangan'],
+        ['PRN-03', 'Koseka', 'Koordinator Sensus Kecamatan'],
+        ['PRN-04', 'Pengawas', 'Pengawas / Supervisi Lapangan'],
+        ['PRN-05', 'Inda', 'Instruktur Daerah / Pendamping'],
+        ['PRN-06', 'Monev', 'Monitoring dan Evaluasi Lapangan'],
+        ['PRN-07', 'Koordinasi', 'Koordinasi Instansi / Kelurahan'],
+      ],
+    },
+  ];
+
+  definitions.forEach(def =&gt; {
+    let sheet = ss.getSheetByName(def.name);
+    if (!sheet) {
+      sheet = ss.insertSheet(def.name);
+    }
+    if (sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, def.headers.length).setValues([def.headers]);
+      sheet.getRange(1, 1, 1, def.headers.length)
+        .setFontWeight('bold')
+        .setBackground('#1e1f20')
+        .setFontColor('#ffffff');
+      sheet.setFrozenRows(1);
+      if (def.rows.length &gt; 0) {
+        sheet.getRange(2, 1, def.rows.length, def.headers.length).setValues(def.rows);
+      }
+      sheet.autoResizeColumns(1, def.headers.length);
+    }
+  });
+
+  return 'Setup 5 worksheet APEM PD 6171 selesai.';
+}
+
+/**
+ * HTTP GET Handler
+ * ?action=ping    -&gt; cek koneksi
+ * ?action=getAll  -&gt; ambil seluruh data master &amp; transaksi
+ */
+function doGet(e) {
+  const action = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action) ? e.parameter.action : 'getAll';
+
+  try {
+    if (action === 'ping') {
+      return jsonResponse_({
+        ok: true,
+        app: 'APEM PD 6171',
+        unit: 'BPS Kota Pontianak (6171)',
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    return jsonResponse_({
+      ok: true,
+      data: {
+        transaksi: readSheetObjects_(ss, SHEETS.TRANSAKSI),
+        pegawai: readSheetObjects_(ss, SHEETS.PEGAWAI),
+        wilayah: readSheetObjects_(ss, SHEETS.WILAYAH),
+        kegiatan: readSheetObjects_(ss, SHEETS.KEGIATAN),
+        peran: readSheetObjects_(ss, SHEETS.PERAN),
+      },
+    });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  }
+}
+
+/**
+ * HTTP POST Handler (dilindungi LockService untuk mencegah bentrok/double-claim translok)
+ */
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) {
+    return jsonResponse_({ ok: false, error: 'Server sibuk memproses permintaan lain. Silakan coba beberapa detik lagi.' });
+  }
+
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const action = payload.action;
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'addTransaksi') {
+      return handleAddTransaksi_(ss, payload);
+    }
+    if (action === 'deleteTransaksi') {
+      return handleDeleteByColumn_(ss, SHEETS.TRANSAKSI, 'ID_Transaksi', payload.id);
+    }
+    if (action === 'addKegiatan') {
+      return handleAddKegiatan_(ss, payload);
+    }
+    if (action === 'deleteKegiatan') {
+      return handleDeleteByColumn_(ss, SHEETS.KEGIATAN, 'ID_Kegiatan', payload.id);
+    }
+    if (action === 'addPeran') {
+      return handleAddPeran_(ss, payload);
+    }
+    if (action === 'deletePeran') {
+      return handleDeleteByColumn_(ss, SHEETS.PERAN, 'ID_Peran', payload.id);
+    }
+
+    return jsonResponse_({ ok: false, error: 'Action tidak dikenal: ' + action });
+  } catch (err) {
+    return jsonResponse_({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Simpan 1 atau lebih tanggal penugasan dengan validasi anti-bentrok server-side.
+ */
+function handleAddTransaksi_(ss, payload) {
+  const dates = payload.dates || [];
+  if (!payload.nip || !payload.namaPegawai || !dates.length || !payload.nomorST) {
+    return jsonResponse_({ ok: false, error: 'Data wajib belum lengkap (Pegawai, Tanggal, dan Nomor Surat Tugas harus diisi).' });
+  }
+
+  const sheet = ss.getSheetByName(SHEETS.TRANSAKSI);
+  const existing = readSheetObjects_(ss, SHEETS.TRANSAKSI);
+
+  // Validasi bentrok tanggal untuk pegawai yang sama
+  const conflicts = [];
+  dates.forEach(tgl =&gt; {
+    const hit = existing.find(row =&gt; String(row.NIP) === String(payload.nip) &amp;&amp; formatDateCell_(row.Tanggal) === tgl);
+    if (hit) {
+      conflicts.push({
+        tanggal: tgl,
+        kegiatan: hit.Nama_Kegiatan,
+        nomorST: hit.Nomor_Surat_Tugas,
+      });
+    }
+  });
+
+  if (conflicts.length &gt; 0) {
+    return jsonResponse_({
+      ok: false,
+      conflict: true,
+      error: 'Terdeteksi bentrok jadwal translok pada tanggal: ' + conflicts.map(c =&gt; c.tanggal).join(', '),
+      conflicts: conflicts,
+    });
+  }
+
+  const now = new Date().toISOString();
+  const warna = TEAM_COLORS[payload.timPengampu] || payload.warnaHex || '#4285f4';
+  const tarif = Number(payload.estimasiTranslok) || 170000;
+  const createdIds = [];
+
+  const rowsToInsert = dates.map((tgl, idx) =&gt; {
+    const id = 'TR-' + Date.now() + '-' + (idx + 1);
+    createdIds.push(id);
+    return [
+      id,
+      now,
+      payload.nip,
+      payload.namaPegawai,
+      payload.timAsal || '',
+      tgl,
+      payload.kecamatan || '',
+      payload.kelurahan || '',
+      payload.idKegiatan || '',
+      payload.namaKegiatan || '',
+      payload.kodeKegiatan || '',
+      payload.timPengampu || '',
+      warna,
+      payload.peran || '',
+      payload.nomorST,
+      tarif,
+      payload.keterangan || '',
+    ];
+  });
+
+  sheet.getRange(sheet.getLastRow() + 1, 1, rowsToInsert.length, rowsToInsert[0].length).setValues(rowsToInsert);
+
+  return jsonResponse_({
+    ok: true,
+    message: rowsToInsert.length + ' hari penugasan berhasil disimpan.',
+    ids: createdIds,
+  });
+}
+
+function handleAddKegiatan_(ss, payload) {
+  const sheet = ss.getSheetByName(SHEETS.KEGIATAN);
+  const id = payload.id || ('KEG-' + Date.now().toString().slice(-4));
+  const warna = TEAM_COLORS[payload.timPengampu] || '#4285f4';
+  sheet.appendRow([
+    id,
+    String(payload.kode || 'KG').toUpperCase().slice(0, 3),
+    payload.nama,
+    payload.timPengampu,
+    warna,
+    Number(payload.tarif) || 170000,
+  ]);
+  return jsonResponse_({ ok: true, id: id });
+}
+
+function handleAddPeran_(ss, payload) {
+  const sheet = ss.getSheetByName(SHEETS.PERAN);
+  const id = payload.id || ('PRN-' + Date.now().toString().slice(-4));
+  sheet.appendRow([id, payload.nama, payload.deskripsi || '']);
+  return jsonResponse_({ ok: true, id: id });
+}
+
+function handleDeleteByColumn_(ss, sheetName, colName, targetValue) {
+  const sheet = ss.getSheetByName(sheetName);
+  const data = sheet.getDataRange().getValues();
+  if (data.length &lt; 2) return jsonResponse_({ ok: false, error: 'Data kosong.' });
+
+  const colIdx = data[0].indexOf(colName);
+  if (colIdx === -1) return jsonResponse_({ ok: false, error: 'Kolom tidak ditemukan: ' + colName });
+
+  for (let i = data.length - 1; i &gt;= 1; i--) {
+    if (String(data[i][colIdx]) === String(targetValue)) {
+      sheet.deleteRow(i + 1);
+      return jsonResponse_({ ok: true, deletedId: targetValue });
+    }
+  }
+  return jsonResponse_({ ok: false, error: 'ID tidak ditemukan: ' + targetValue });
+}
+
+function readSheetObjects_(ss, sheetName) {
+  const sheet = ss.getSheetByName(sheetName);
+  if (!sheet || sheet.getLastRow() &lt; 2) return [];
+  const values = sheet.getDataRange().getValues();
+  const headers = values[0];
+  return values.slice(1).map(row =&gt; {
+    const obj = {};
+    headers.forEach((h, i) =&gt; {
+      let val = row[i];
+      if (val instanceof Date) {
+        val = Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      }
+      obj[h] = val;
+    });
+    return obj;
+  });
+}
+
+function formatDateCell_(val) {
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  }
+  return String(val).slice(0, 10);
+}
+
+function jsonResponse_(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+</pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Hover Tooltip -->
+  <div id="matrix-tooltip" role="tooltip"></div>
+
+  <!-- Modal: Detail Penugasan Lapangan -->
+  <div class="modal-backdrop" id="modal-detail">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">DETAIL PENUGASAN LAPANGAN</h3>
+        <button type="button" class="px-btn" data-close-modal="modal-detail">✕</button>
+      </div>
+      <div class="modal-body" id="modal-detail-body"></div>
+      <div class="modal-foot">
+        <button type="button" class="px-btn px-btn-danger" id="btn-modal-delete">HAPUS PENUGASAN</button>
+        <button type="button" class="px-btn" data-close-modal="modal-detail">TUTUP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Input Cepat Penugasan -->
+  <div class="modal-backdrop" id="modal-quick">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 class="modal-title">INPUT CEPAT PENUGASAN</h3>
+        <button type="button" class="px-btn" data-close-modal="modal-quick">✕</button>
+      </div>
+      <form id="quick-form">
+        <div class="modal-body">
+          <div class="field-group">
+            <label class="field-label" for="q-pegawai">PEGAWAI</label>
+            <select id="q-pegawai" class="px-select" required></select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="q-date">TANGGAL PENUGASAN</label>
+            <input type="date" id="q-date" class="px-input" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="q-kecamatan">KECAMATAN</label>
+              <select id="q-kecamatan" class="px-select" required></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="q-kelurahan">KELURAHAN</label>
+              <select id="q-kelurahan" class="px-select" required></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label class="field-label" for="q-kegiatan">KEGIATAN SURVEI / SENSUS</label>
+              <select id="q-kegiatan" class="px-select" required></select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="q-peran">SEBAGAI (PERAN)</label>
+              <select id="q-peran" class="px-select" required></select>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="q-nomor-st">NOMOR SURAT TUGAS (WAJIB)</label>
+            <input type="text" id="q-nomor-st" class="px-input" placeholder="B-245/61710/KP.340/12/2026" required />
+          </div>
+          <div id="q-conflict-warn" style="display:none; color:var(--gem-coral); font-size:13px; border:2px solid var(--gem-coral); padding:8px;"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="px-btn" data-close-modal="modal-quick">BATAL</button>
+          <button type="submit" class="px-btn px-btn-primary">SIMPAN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

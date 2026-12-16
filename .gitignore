@@ -1,0 +1,27 @@
+# Sistem Operasi (Windows / macOS)
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+._*
+
+# Editor & IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# File sementara & log
+*.log
+*.tmp
+*.bak
+tmp/
+
+# Environment & kredensial lokal
+.env
+.env.*
+.clasprc.json
+
+# Dependensi (jika nanti memakai tooling lokal)
+node_modules/
