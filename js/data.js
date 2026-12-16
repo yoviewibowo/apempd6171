@@ -141,6 +141,7 @@ let ui = {
   empTeamFilter: 'ALL',
   empSearch: '',
   legendTeamFilter: 'ALL',
+  logPeriodFilter: 'ALL',
   dateMode: 'single',
   selectedDetailId: null,
   gasUrl: (localStorage.getItem(GAS_URL_KEY) || DEFAULT_GAS_URL).trim(),
@@ -225,38 +226,43 @@ const GasClient = (() => {
 
     if (Array.isArray(data.pegawai) && data.pegawai.length) {
       mapped.pegawai = data.pegawai
+        .filter(r => r && (String(r.NIP || '').trim() || String(r.Nama_Pegawai || '').trim()))
         .filter(r => !r.Status_Aktif || String(r.Status_Aktif).trim().toLowerCase() !== 'nonaktif')
         .map(r => ({
-          nip: String(r.NIP),
-          nama: r.Nama_Pegawai,
-          timAsal: r.Tim_Asal,
-          jabatan: r.Jabatan || '',
+          nip: String(r.NIP || '').trim(),
+          nama: String(r.Nama_Pegawai || '').trim(),
+          timAsal: String(r.Tim_Asal || 'Tim IPDS').trim(),
+          jabatan: String(r.Jabatan || '').trim(),
         }));
     }
 
     if (Array.isArray(data.kegiatan) && data.kegiatan.length) {
-      mapped.kegiatan = data.kegiatan.map(r => ({
-        id: r.ID_Kegiatan,
-        kode: r.Kode_2Huruf,
-        nama: r.Nama_Kegiatan,
-        timPengampu: r.Tim_Pengampu,
-        tarif: Number(r.Tarif_Translok) || 170000,
-      }));
+      mapped.kegiatan = data.kegiatan
+        .filter(r => r && (String(r.ID_Kegiatan || '').trim() || String(r.Nama_Kegiatan || '').trim()))
+        .map(r => ({
+          id: String(r.ID_Kegiatan || '').trim(),
+          kode: String(r.Kode_2Huruf || '').trim(),
+          nama: String(r.Nama_Kegiatan || '').trim(),
+          timPengampu: String(r.Tim_Pengampu || 'Tim IPDS').trim(),
+          tarif: Number(r.Tarif_Translok) || 170000,
+        }));
     }
 
     if (Array.isArray(data.peran) && data.peran.length) {
-      mapped.peran = data.peran.map(r => ({
-        id: r.ID_Peran,
-        nama: r.Nama_Peran,
-        deskripsi: r.Deskripsi || '',
-      }));
+      mapped.peran = data.peran
+        .filter(r => r && (String(r.ID_Peran || '').trim() || String(r.Nama_Peran || '').trim()))
+        .map(r => ({
+          id: String(r.ID_Peran || '').trim(),
+          nama: String(r.Nama_Peran || '').trim(),
+          deskripsi: String(r.Deskripsi || '').trim(),
+        }));
     }
 
     if (Array.isArray(data.wilayah) && data.wilayah.length) {
       const wilayahMap = {};
       data.wilayah.forEach(r => {
-        const kec = r.Kecamatan;
-        const kel = r.Kelurahan;
+        const kec = String(r.Kecamatan || '').trim();
+        const kel = String(r.Kelurahan || '').trim();
         if (!kec || !kel) return;
         if (!wilayahMap[kec]) wilayahMap[kec] = [];
         if (!wilayahMap[kec].includes(kel)) wilayahMap[kec].push(kel);
@@ -267,17 +273,19 @@ const GasClient = (() => {
     }
 
     if (Array.isArray(data.transaksi)) {
-      mapped.transaksi = data.transaksi.map(r => ({
-        id: r.ID_Transaksi,
-        nip: String(r.NIP),
-        tanggal: String(r.Tanggal).slice(0, 10),
-        kecamatan: r.Kecamatan,
-        kelurahan: r.Kelurahan,
-        idKegiatan: r.ID_Kegiatan,
-        peran: r.Peran,
-        nomorST: r.Nomor_Surat_Tugas,
-        tarif: Number(r.Estimasi_Translok) || 170000,
-      }));
+      mapped.transaksi = data.transaksi
+        .filter(r => r && (String(r.ID_Transaksi || '').trim() || (String(r.NIP || '').trim() && String(r.Tanggal || '').trim())))
+        .map(r => ({
+          id: String(r.ID_Transaksi || '').trim(),
+          nip: String(r.NIP || '').trim(),
+          tanggal: String(r.Tanggal || '').slice(0, 10),
+          kecamatan: String(r.Kecamatan || '').trim(),
+          kelurahan: String(r.Kelurahan || '').trim(),
+          idKegiatan: String(r.ID_Kegiatan || '').trim(),
+          peran: String(r.Peran || '').trim(),
+          nomorST: String(r.Nomor_Surat_Tugas || '').trim(),
+          tarif: Number(r.Estimasi_Translok) || 170000,
+        }));
     }
 
     return mapped;

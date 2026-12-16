@@ -84,6 +84,7 @@
           <span class="status-dot" id="backend-status-dot"></span>
           <span id="backend-status-text">MODE LOKAL / DEMO</span>
         </span>
+        <button class="px-btn" id="btn-sync-now" type="button" title="Sinkronkan ulang data dari Google Spreadsheet">↻ SYNC</button>
         <button class="px-btn" id="btn-bgm" type="button" title="Putar/hentikan musik latar 8-bit santai">BGM: OFF</button>
         <button class="px-btn px-btn-active" id="btn-sfx" type="button" title="Aktifkan/nonaktifkan suara klik lembut">SFX: ON</button>
         <button class="px-btn" id="btn-theme" type="button" title="Ganti mode Gelap / Terang">TEMA: GELAP</button>
@@ -331,6 +332,10 @@
         <div class="px-panel-header">
           <h2 class="px-panel-title">LOG DATA PERJALANAN DINAS</h2>
           <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <select id="log-period-filter" class="px-select" style="width:auto;" aria-label="Filter Periode Rekapitulasi">
+              <option value="ALL">Semua Bulan</option>
+              <option value="MONTH">Bulan Terpilih (Matriks)</option>
+            </select>
             <input type="text" id="log-search" class="px-input" style="width:240px;" placeholder="Cari pegawai, kegiatan, no. ST..." />
             <button type="button" id="btn-export-csv" class="px-btn px-btn-success">↓ EKSPOR CSV</button>
           </div>

@@ -81,6 +81,27 @@ function expandDates(startIso, endIso, skipWeekend) {
   }
   return out;
 }
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+async function withButtonLoading(btn, loadingText, asyncFn) {
+  if (!btn) return asyncFn();
+  if (btn.disabled) return;
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  if (loadingText) btn.textContent = loadingText;
+  try {
+    return await asyncFn();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
 function showToast(msg, type = 'info') {
   const wrap = document.getElementById('toast-container');
   const el = document.createElement('div');
@@ -100,8 +121,8 @@ function renderLegendBar() {
   TEAMS.forEach(t => {
     const active = ui.legendTeamFilter === t.name ? 'active' : '';
     html += `
-      <button type="button" class="team-pill ${active}" data-legend-team="${t.name}" style="--pill-color:${t.color};">
-        <span class="team-swatch" style="--pill-color:${t.color};"></span>${t.name}
+      <button type="button" class="team-pill ${active}" data-legend-team="${escapeHtml(t.name)}" style="--pill-color:${t.color};">
+        <span class="team-swatch" style="--pill-color:${t.color};"></span>${escapeHtml(t.name)}
       </button>`;
   });
   container.innerHTML = html;
@@ -168,11 +189,11 @@ function renderMatrix() {
     tbodyHtml += `<tr>
       <td class="col-pegawai">
         <div class="emp-cell">
-          <div class="emp-avatar" style="background:${avatarColor};">${getInitials(emp.nama)}</div>
+          <div class="emp-avatar" style="background:${avatarColor};">${escapeHtml(getInitials(emp.nama))}</div>
           <div class="emp-meta">
-            <div class="emp-name" title="${emp.nama}">${emp.nama}</div>
+            <div class="emp-name" title="${escapeHtml(emp.nama)}">${escapeHtml(emp.nama)}</div>
             <div class="emp-subline">
-              <span>${emp.timAsal}</span>
+              <span>${escapeHtml(emp.timAsal)}</span>
               <span class="emp-days-badge">${empMonthDays}h</span>
             </div>
           </div>
@@ -202,9 +223,9 @@ function renderMatrix() {
               type="button"
               class="px-tile filled ${darkCls} ${dimmed}"
               style="--tile-color:${actColor};"
-              data-tx-id="${tx.id}"
-              aria-label="${emp.nama} - ${keg.nama} (${iso})"
-            >${keg.kode}</button>
+              data-tx-id="${escapeHtml(tx.id)}"
+              aria-label="${escapeHtml(emp.nama)} - ${escapeHtml(keg.nama)} (${iso})"
+            >${escapeHtml(keg.kode)}</button>
             ${hasConnector ? `<span class="tile-connector-right" style="--tile-color:${actColor};"></span>` : ''}
           </div>
         </td>`;
@@ -214,9 +235,9 @@ function renderMatrix() {
             <button
               type="button"
               class="px-tile empty"
-              data-empty-nip="${emp.nip}"
+              data-empty-nip="${escapeHtml(emp.nip)}"
               data-empty-date="${iso}"
-              title="Tambah penugasan ${emp.nama} (${iso})"
+              title="Tambah penugasan ${escapeHtml(emp.nama)} (${iso})"
             >+</button>
           </div>
         </td>`;
@@ -241,18 +262,18 @@ function openDetailModal(txId) {
 
   document.getElementById('modal-detail-body').innerHTML = `
     <div style="margin-bottom:12px;">
-      <div style="font-size:18px; font-weight:700;">${emp.nama}</div>
-      <div style="font-size:13px; color:var(--text-muted);">${emp.timAsal} • NIP ${emp.nip}</div>
+      <div style="font-size:18px; font-weight:700;">${escapeHtml(emp.nama)}</div>
+      <div style="font-size:13px; color:var(--text-muted);">${escapeHtml(emp.timAsal)} • NIP ${escapeHtml(emp.nip)}</div>
     </div>
     <div style="padding:10px 12px; border:2px solid ${actColor}; background:var(--bg-base); margin-bottom:12px;">
-      <div style="font-family:var(--font-pixel-sub); font-size:12px; color:${actColor};">[${keg.kode}] ${keg.nama}</div>
-      <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">Tim Pengampu: <strong>${keg.timPengampu}</strong> • Sebagai: <strong>${tx.peran}</strong></div>
+      <div style="font-family:var(--font-pixel-sub); font-size:12px; color:${actColor};">[${escapeHtml(keg.kode)}] ${escapeHtml(keg.nama)}</div>
+      <div style="font-size:13px; color:var(--text-secondary); margin-top:4px;">Tim Pengampu: <strong>${escapeHtml(keg.timPengampu)}</strong> • Sebagai: <strong>${escapeHtml(tx.peran)}</strong></div>
     </div>
     <div class="tt-grid" style="border-top:none; padding-top:0; grid-template-columns:130px 1fr;">
       <span class="tt-k">Tanggal</span><span class="tt-v">${formatDateID(tx.tanggal)}</span>
-      <span class="tt-k">Kecamatan</span><span class="tt-v">${tx.kecamatan}</span>
-      <span class="tt-k">Kelurahan</span><span class="tt-v">${tx.kelurahan}</span>
-      <span class="tt-k">Nomor Surat Tugas</span><span class="tt-v">${tx.nomorST}</span>
+      <span class="tt-k">Kecamatan</span><span class="tt-v">${escapeHtml(tx.kecamatan)}</span>
+      <span class="tt-k">Kelurahan</span><span class="tt-v">${escapeHtml(tx.kelurahan)}</span>
+      <span class="tt-k">Nomor Surat Tugas</span><span class="tt-v">${escapeHtml(tx.nomorST)}</span>
       <span class="tt-k">Estimasi Translok</span><span class="tt-v">${formatRupiah(tx.tarif || 170000)}</span>
     </div>
   `;
@@ -306,7 +327,7 @@ function populateSelects() {
   mkTim.innerHTML = TEAMS.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
 
   // Pegawai
-  const empOpts = state.pegawai.map(p => `<option value="${p.nip}">${p.nama} (${p.timAsal})</option>`).join('');
+  const empOpts = state.pegawai.map(p => `<option value="${escapeHtml(p.nip)}">${escapeHtml(p.nama)} (${escapeHtml(p.timAsal)})</option>`).join('');
   ['f-pegawai', 'q-pegawai'].forEach(id => {
     const el = document.getElementById(id);
     const prev = el.value;
@@ -315,7 +336,7 @@ function populateSelects() {
   });
 
   // Kecamatan & Kelurahan
-  const kecOpts = Object.keys(wilayahMap).map(k => `<option value="${k}">${k}</option>`).join('');
+  const kecOpts = Object.keys(wilayahMap).map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
   ['f-kecamatan', 'q-kecamatan'].forEach(id => {
     const el = document.getElementById(id);
     const prev = el.value;
@@ -329,11 +350,11 @@ function populateSelects() {
   syncKegiatanByTim();
   const qKeg = document.getElementById('q-kegiatan');
   const prevQK = qKeg.value;
-  qKeg.innerHTML = state.kegiatan.map(k => `<option value="${k.id}">[${k.kode}] ${k.nama} — ${k.timPengampu}</option>`).join('');
+  qKeg.innerHTML = state.kegiatan.map(k => `<option value="${escapeHtml(k.id)}">[${escapeHtml(k.kode)}] ${escapeHtml(k.nama)} — ${escapeHtml(k.timPengampu)}</option>`).join('');
   if (prevQK && state.kegiatan.some(k => k.id === prevQK)) qKeg.value = prevQK;
 
   // Peran
-  const peranOpts = state.peran.map(r => `<option value="${r.nama}">${r.nama} — ${r.deskripsi}</option>`).join('');
+  const peranOpts = state.peran.map(r => `<option value="${escapeHtml(r.nama)}">${escapeHtml(r.nama)} — ${escapeHtml(r.deskripsi)}</option>`).join('');
   ['f-peran', 'q-peran'].forEach(id => {
     const el = document.getElementById(id);
     const prev = el.value;
@@ -345,15 +366,18 @@ function populateSelects() {
 function syncKelurahan(kecId, kelId) {
   const kec = document.getElementById(kecId).value;
   const list = getWilayahMap()[kec] || [];
-  document.getElementById(kelId).innerHTML = list.map(kl => `<option value="${kl}">${kl}</option>`).join('');
+  document.getElementById(kelId).innerHTML = list.map(kl => `<option value="${escapeHtml(kl)}">${escapeHtml(kl)}</option>`).join('');
 }
 
 function syncKegiatanByTim() {
   const tim = document.getElementById('f-tim-pengampu').value;
   const list = tim === 'ALL' ? state.kegiatan : state.kegiatan.filter(k => k.timPengampu === tim);
-  document.getElementById('f-kegiatan').innerHTML = list.map(k =>
-    `<option value="${k.id}">[${k.kode}] ${k.nama} (${k.timPengampu})</option>`
+  const el = document.getElementById('f-kegiatan');
+  const prev = el.value;
+  el.innerHTML = list.map(k =>
+    `<option value="${escapeHtml(k.id)}">[${escapeHtml(k.kode)}] ${escapeHtml(k.nama)} (${escapeHtml(k.timPengampu)})</option>`
   ).join('');
+  if (prev && list.some(k => k.id === prev)) el.value = prev;
 }
 
 function getFormSelectedDates() {
@@ -394,8 +418,8 @@ function evaluateConflictRadar() {
       const keg = getKegiatan(c.tx.idKegiatan);
       return `<div class="conflict-item">
         <strong>${formatDateID(c.date)}</strong><br/>
-        ${keg.nama} (${c.tx.peran})<br/>
-        <span style="color:var(--text-muted);">No. ST: ${c.tx.nomorST}</span>
+        ${escapeHtml(keg.nama)} (${escapeHtml(c.tx.peran)})<br/>
+        <span style="color:var(--text-muted);">No. ST: ${escapeHtml(c.tx.nomorST)}</span>
       </div>`;
     }).join('');
     actWrap.style.display = 'block';
@@ -417,12 +441,12 @@ function evaluateConflictRadar() {
   const noST = document.getElementById('f-nomor-st').value.trim() || '(belum diisi)';
   const est = dates.length * (Number(keg.tarif) || 170000);
   document.getElementById('form-preview-summary').innerHTML = `
-    <div><strong>Pegawai:</strong> ${getPegawai(nip).nama}</div>
-    <div><strong>Kegiatan:</strong> <span style="color:${getTeamColor(keg.timPengampu)};">${keg.nama}</span></div>
-    <div><strong>Tim Pengampu:</strong> ${keg.timPengampu} • <strong>Sebagai:</strong> ${peran}</div>
-    <div><strong>Tujuan:</strong> Kel. ${kel}, Kec. ${kec}</div>
+    <div><strong>Pegawai:</strong> ${escapeHtml(getPegawai(nip).nama)}</div>
+    <div><strong>Kegiatan:</strong> <span style="color:${getTeamColor(keg.timPengampu)};">${escapeHtml(keg.nama)}</span></div>
+    <div><strong>Tim Pengampu:</strong> ${escapeHtml(keg.timPengampu)} • <strong>Sebagai:</strong> ${escapeHtml(peran)}</div>
+    <div><strong>Tujuan:</strong> Kel. ${escapeHtml(kel)}, Kec. ${escapeHtml(kec)}</div>
     <div><strong>Jumlah Hari:</strong> ${dates.length} hari (${formatRupiah(est)})</div>
-    <div><strong>Nomor ST:</strong> ${noST}</div>
+    <div><strong>Nomor ST:</strong> ${escapeHtml(noST)}</div>
   `;
 }
 
@@ -471,18 +495,28 @@ function findNearestFreeDates() {
 /* =====================================================================
    RENDER: TAB 3 (LOG & REKAPITULASI)
    ===================================================================== */
+function getPeriodFilteredTransactions() {
+  if (ui.logPeriodFilter === 'MONTH') {
+    const monthPrefix = `${ui.year}-${String(ui.month + 1).padStart(2, '0')}-`;
+    return state.transaksi.filter(t => t.tanggal.startsWith(monthPrefix));
+  }
+  return state.transaksi;
+}
+
 function renderLogAndCharts() {
+  const periodTx = getPeriodFilteredTransactions();
+
   // 1. Rekapitulasi Pemerataan Translok Pegawai
   const empCounts = state.pegawai.map(p => ({
     nama: p.nama,
     timAsal: p.timAsal,
-    count: state.transaksi.filter(t => t.nip === p.nip).length,
+    count: periodTx.filter(t => t.nip === p.nip).length,
   })).sort((a, b) => b.count - a.count);
 
   const maxEmp = Math.max(1, ...empCounts.map(e => e.count));
   document.getElementById('chart-pegawai').innerHTML = empCounts.map(e => `
     <div class="bar-row">
-      <div class="bar-label" title="${e.nama}">${e.nama}</div>
+      <div class="bar-label" title="${escapeHtml(e.nama)}">${escapeHtml(e.nama)}</div>
       <div class="bar-track">
         <div class="bar-fill" style="width:${Math.round((e.count / maxEmp) * 100)}%; background:${getTeamColor(e.timAsal)};"></div>
       </div>
@@ -495,13 +529,13 @@ function renderLogAndCharts() {
   const kecCounts = kecNames.map((k, idx) => ({
     nama: k,
     color: TEAMS[idx % TEAMS.length].color,
-    count: state.transaksi.filter(t => t.kecamatan === k).length,
+    count: periodTx.filter(t => t.kecamatan === k).length,
   })).sort((a, b) => b.count - a.count);
 
   const maxKec = Math.max(1, ...kecCounts.map(k => k.count));
   document.getElementById('chart-kecamatan').innerHTML = kecCounts.map(k => `
     <div class="bar-row">
-      <div class="bar-label">${k.nama}</div>
+      <div class="bar-label">${escapeHtml(k.nama)}</div>
       <div class="bar-track">
         <div class="bar-fill" style="width:${Math.round((k.count / maxKec) * 100)}%; background:${k.color};"></div>
       </div>
@@ -511,7 +545,7 @@ function renderLogAndCharts() {
 
   // 3. Log Table
   const q = document.getElementById('log-search').value.trim().toLowerCase();
-  const sorted = [...state.transaksi].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+  const sorted = [...periodTx].sort((a, b) => b.tanggal.localeCompare(a.tanggal));
   const rows = sorted.filter(tx => {
     if (!q) return true;
     const emp = getPegawai(tx.nip).nama.toLowerCase();
@@ -526,13 +560,13 @@ function renderLogAndCharts() {
     const darkCls = isTeamDarkText(keg.timPengampu) ? 'dark-text' : '';
     return `<tr>
       <td>${formatDateID(tx.tanggal)}</td>
-      <td><strong>${emp.nama}</strong></td>
-      <td><span style="color:${c}; font-weight:700;">[${keg.kode}]</span> ${keg.nama}</td>
-      <td><span class="team-tag ${darkCls}" style="background:${c};">${keg.timPengampu}</span></td>
-      <td>${tx.peran}</td>
-      <td>${tx.kelurahan}, ${tx.kecamatan}</td>
-      <td style="font-family:monospace;">${tx.nomorST}</td>
-      <td><button type="button" class="px-btn px-btn-danger" data-del-tx="${tx.id}" style="padding:4px 8px; font-size:10px;">HAPUS</button></td>
+      <td><strong>${escapeHtml(emp.nama)}</strong></td>
+      <td><span style="color:${c}; font-weight:700;">[${escapeHtml(keg.kode)}]</span> ${escapeHtml(keg.nama)}</td>
+      <td><span class="team-tag ${darkCls}" style="background:${c};">${escapeHtml(keg.timPengampu)}</span></td>
+      <td>${escapeHtml(tx.peran)}</td>
+      <td>${escapeHtml(tx.kelurahan)}, ${escapeHtml(tx.kecamatan)}</td>
+      <td style="font-family:monospace;">${escapeHtml(tx.nomorST)}</td>
+      <td><button type="button" class="px-btn px-btn-danger" data-del-tx="${escapeHtml(tx.id)}" style="padding:4px 8px; font-size:10px;">HAPUS</button></td>
     </tr>`;
   }).join('') || `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:18px;">Belum ada data perjalanan dinas.</td></tr>`;
 }
@@ -545,57 +579,112 @@ function renderMasterTables() {
     const c = getTeamColor(k.timPengampu);
     const darkCls = isTeamDarkText(k.timPengampu) ? 'dark-text' : '';
     return `<tr>
-      <td><span class="team-tag ${darkCls}" style="background:${c};">${k.kode}</span></td>
-      <td>${k.nama}</td>
-      <td>${k.timPengampu}</td>
-      <td><button type="button" class="px-btn px-btn-danger" data-del-keg="${k.id}" style="padding:3px 7px; font-size:10px;">✕</button></td>
+      <td><span class="team-tag ${darkCls}" style="background:${c};">${escapeHtml(k.kode)}</span></td>
+      <td>${escapeHtml(k.nama)}</td>
+      <td>${escapeHtml(k.timPengampu)}</td>
+      <td><button type="button" class="px-btn px-btn-danger" data-del-keg="${escapeHtml(k.id)}" style="padding:3px 7px; font-size:10px;">✕</button></td>
     </tr>`;
   }).join('');
 
   document.getElementById('master-peran-tbody').innerHTML = state.peran.map(r => `<tr>
-    <td><strong>${r.nama}</strong></td>
-    <td>${r.deskripsi || '-'}</td>
-    <td><button type="button" class="px-btn px-btn-danger" data-del-peran="${r.id}" style="padding:3px 7px; font-size:10px;">✕</button></td>
+    <td><strong>${escapeHtml(r.nama)}</strong></td>
+    <td>${escapeHtml(r.deskripsi || '-')}</td>
+    <td><button type="button" class="px-btn px-btn-danger" data-del-peran="${escapeHtml(r.id)}" style="padding:3px 7px; font-size:10px;">✕</button></td>
   </tr>`).join('');
 }
 
 /* =====================================================================
    LIVE GOOGLE APPS SCRIPT SYNC HELPERS
    ===================================================================== */
+const syncState = {
+  activePromise: null,
+  lastSyncAt: 0,
+  autoTimer: null,
+};
+
+function getStateFingerprint(s) {
+  return JSON.stringify({
+    pegawai: s.pegawai,
+    kegiatan: s.kegiatan,
+    peran: s.peran,
+    wilayah: s.wilayah || null,
+    transaksi: s.transaksi,
+  });
+}
+
 function updateBackendBadge() {
   const dot = document.getElementById('backend-status-dot');
   const txt = document.getElementById('backend-status-text');
+  const pill = document.getElementById('backend-status-pill');
+  const syncBtn = document.getElementById('btn-sync-now');
+
   if (GasClient.isConfigured()) {
     dot.classList.add('live');
     txt.textContent = 'LIVE SPREADSHEET';
+    if (syncBtn) syncBtn.disabled = Boolean(syncState.activePromise);
+    if (pill) {
+      pill.title = syncState.lastSyncAt
+        ? `Terakhir sinkron: ${new Date(syncState.lastSyncAt).toLocaleTimeString('id-ID')}`
+        : 'Terhubung ke Google Spreadsheet';
+    }
   } else {
     dot.classList.remove('live');
     txt.textContent = 'MODE LOKAL / DEMO';
+    if (syncBtn) syncBtn.disabled = true;
+    if (pill) pill.title = 'Mode lokal/demo (URL Apps Script belum diisi)';
   }
 }
 
-async function syncFromGAS() {
-  if (!GasClient.isConfigured()) return;
+async function syncFromGAS({ silent = false } = {}) {
+  if (!GasClient.isConfigured()) return false;
+  if (syncState.activePromise) return syncState.activePromise;
+
   const statusTxt = document.getElementById('backend-status-text');
-  if (statusTxt) statusTxt.textContent = 'MENYINKRONKAN...';
+  const syncBtn = document.getElementById('btn-sync-now');
+  if (!silent && statusTxt) statusTxt.textContent = 'MENYINKRONKAN...';
+  if (syncBtn) syncBtn.disabled = true;
 
-  try {
-    const res = await GasClient.getAll();
-    const mapped = res.mapped || {};
+  syncState.activePromise = (async () => {
+    try {
+      const beforeFp = getStateFingerprint(state);
+      const res = await GasClient.getAll();
+      const mapped = res.mapped || {};
 
-    if (mapped.pegawai?.length) state.pegawai = mapped.pegawai;
-    if (mapped.kegiatan?.length) state.kegiatan = mapped.kegiatan;
-    if (mapped.peran?.length) state.peran = mapped.peran;
-    if (mapped.wilayah) state.wilayah = mapped.wilayah;
-    if (Array.isArray(mapped.transaksi)) state.transaksi = mapped.transaksi;
+      if (mapped.pegawai?.length) state.pegawai = mapped.pegawai;
+      if (mapped.kegiatan?.length) state.kegiatan = mapped.kegiatan;
+      if (mapped.peran?.length) state.peran = mapped.peran;
+      if (mapped.wilayah) state.wilayah = mapped.wilayah;
+      if (Array.isArray(mapped.transaksi)) state.transaksi = mapped.transaksi;
 
-    saveState();
-    refreshAll();
-    showToast('Sinkronisasi Google Spreadsheet berhasil!', 'success');
-  } catch (err) {
-    updateBackendBadge();
-    showToast('Gagal sinkronisasi GAS: ' + err.message, 'error');
-  }
+      syncState.lastSyncAt = Date.now();
+      const changed = getStateFingerprint(state) !== beforeFp;
+
+      if (changed || !silent) {
+        saveState();
+        refreshAll();
+      } else {
+        updateBackendBadge();
+      }
+
+      if (!silent) {
+        showToast('Sinkronisasi Google Spreadsheet berhasil!', 'success');
+      } else if (changed) {
+        showToast('Data terbaru diperbarui dari Spreadsheet.', 'info');
+      }
+      return true;
+    } catch (err) {
+      updateBackendBadge();
+      if (!silent) {
+        showToast('Gagal sinkronisasi GAS: ' + err.message, 'error');
+      }
+      return false;
+    } finally {
+      syncState.activePromise = null;
+      if (syncBtn) syncBtn.disabled = !GasClient.isConfigured();
+    }
+  })();
+
+  return syncState.activePromise;
 }
 
 async function postToGAS(payload) {
@@ -656,6 +745,9 @@ async function addAssignments({ nip, dates, kecamatan, kelurahan, idKegiatan, pe
   refreshAll();
   AudioEngine.success();
   showToast(`${dates.length} hari penugasan berhasil disimpan.`, 'success');
+  if (GasClient.isConfigured()) {
+    syncFromGAS({ silent: true });
+  }
   return true;
 }
 
@@ -664,13 +756,22 @@ async function deleteAssignment(id) {
     try {
       await GasClient.deleteTransaksi(id);
     } catch (err) {
-      showToast('Gagal sinkron hapus ke GAS: ' + err.message, 'error');
+      if (err.payload && err.payload.ok === false) {
+        AudioEngine.error();
+        showToast(err.message || 'Gagal menghapus data dari Spreadsheet.', 'error');
+        return false;
+      }
+      showToast('Koneksi GAS gagal, menghapus dari penyimpanan lokal.', 'error');
     }
   }
   state.transaksi = state.transaksi.filter(t => t.id !== id);
   saveState();
   refreshAll();
   showToast('Penugasan berhasil dihapus.', 'info');
+  if (GasClient.isConfigured()) {
+    syncFromGAS({ silent: true });
+  }
+  return true;
 }
 
 function exportCSV() {
@@ -726,14 +827,14 @@ function initMatrixTooltipAndClicks() {
 
     tooltipEl.style.borderColor = actColor;
     tooltipEl.innerHTML = `
-      <div class="tt-emp">${emp.nama}</div>
-      <div class="tt-activity" style="color:${actColor};">[${keg.kode}] ${keg.nama}</div>
+      <div class="tt-emp">${escapeHtml(emp.nama)}</div>
+      <div class="tt-activity" style="color:${actColor};">[${escapeHtml(keg.kode)}] ${escapeHtml(keg.nama)}</div>
       <div class="tt-grid">
-        <span class="tt-k">Tim Pengampu</span><span class="tt-v" style="color:${actColor};">${keg.timPengampu}</span>
-        <span class="tt-k">Sebagai</span><span class="tt-v">${tx.peran}</span>
+        <span class="tt-k">Tim Pengampu</span><span class="tt-v" style="color:${actColor};">${escapeHtml(keg.timPengampu)}</span>
+        <span class="tt-k">Sebagai</span><span class="tt-v">${escapeHtml(tx.peran)}</span>
         <span class="tt-k">Tanggal</span><span class="tt-v">${formatDateID(tx.tanggal)}</span>
-        <span class="tt-k">Wilayah</span><span class="tt-v">${tx.kelurahan}, ${tx.kecamatan}</span>
-        <span class="tt-k">No. ST</span><span class="tt-v">${tx.nomorST}</span>
+        <span class="tt-k">Wilayah</span><span class="tt-v">${escapeHtml(tx.kelurahan)}, ${escapeHtml(tx.kecamatan)}</span>
+        <span class="tt-k">No. ST</span><span class="tt-v">${escapeHtml(tx.nomorST)}</span>
       </div>
     `;
     tooltipEl.style.display = 'block';
@@ -817,6 +918,9 @@ function initApp() {
     e.target.textContent = isDark ? 'TEMA: TERANG' : 'TEMA: GELAP';
   });
   document.getElementById('btn-replay-splash').addEventListener('click', runSplashScreen);
+  document.getElementById('btn-sync-now').addEventListener('click', async (e) => {
+    await withButtonLoading(e.currentTarget, 'SYNC...', () => syncFromGAS({ silent: false }));
+  });
 
   // Matrix toolbar filters
   mSel.addEventListener('change', () => { ui.month = Number(mSel.value); renderMatrix(); });
@@ -884,7 +988,8 @@ function initApp() {
     }
     const dates = getFormSelectedDates();
     if (!dates.length) return;
-    const ok = await addAssignments({
+    const submitBtn = document.getElementById('btn-submit-form');
+    const ok = await withButtonLoading(submitBtn, 'MENYIMPAN...', () => addAssignments({
       nip: document.getElementById('f-pegawai').value,
       dates,
       kecamatan: document.getElementById('f-kecamatan').value,
@@ -892,11 +997,11 @@ function initApp() {
       idKegiatan: document.getElementById('f-kegiatan').value,
       peran: document.getElementById('f-peran').value,
       nomorST,
-    });
+    }));
     if (ok) {
       document.getElementById('f-nomor-st').value = '';
-      evaluateConflictRadar();
     }
+    evaluateConflictRadar();
   });
 
   // Quick Modal Form
@@ -914,7 +1019,8 @@ function initApp() {
       showToast('Nomor Surat Tugas wajib diisi.', 'error');
       return;
     }
-    const ok = await addAssignments({
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+    const ok = await withButtonLoading(submitBtn, 'MENYIMPAN...', () => addAssignments({
       nip: document.getElementById('q-pegawai').value,
       dates: [document.getElementById('q-date').value],
       kecamatan: document.getElementById('q-kecamatan').value,
@@ -922,7 +1028,7 @@ function initApp() {
       idKegiatan: document.getElementById('q-kegiatan').value,
       peran: document.getElementById('q-peran').value,
       nomorST,
-    });
+    }));
     if (ok) document.getElementById('modal-quick').classList.remove('open');
   });
 
@@ -932,17 +1038,22 @@ function initApp() {
       document.getElementById(btn.dataset.closeModal).classList.remove('open');
     });
   });
-  document.getElementById('btn-modal-delete').addEventListener('click', async () => {
+  document.getElementById('btn-modal-delete').addEventListener('click', async (e) => {
     if (!ui.selectedDetailId) return;
-    await deleteAssignment(ui.selectedDetailId);
-    document.getElementById('modal-detail').classList.remove('open');
+    const deleted = await withButtonLoading(e.currentTarget, 'MENGHAPUS...', () => deleteAssignment(ui.selectedDetailId));
+    if (deleted) document.getElementById('modal-detail').classList.remove('open');
   });
 
-  // Tab 3 Log Search, Delete, CSV
+  // Tab 3 Log Search, Period, Delete, CSV
+  document.getElementById('log-period-filter').addEventListener('change', (e) => {
+    ui.logPeriodFilter = e.target.value;
+    renderLogAndCharts();
+  });
   document.getElementById('log-search').addEventListener('input', renderLogAndCharts);
   document.getElementById('log-tbody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-del-tx]');
-    if (btn) deleteAssignment(btn.dataset.delTx);
+    if (!btn) return;
+    withButtonLoading(btn, '...', () => deleteAssignment(btn.dataset.delTx));
   });
   document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
 
@@ -954,33 +1065,53 @@ function initApp() {
     const timPengampu = document.getElementById('mk-tim').value;
     if (!kode || !nama) return;
     const id = 'KEG-' + Date.now().toString().slice(-4);
-    state.kegiatan.push({ id, kode, nama, timPengampu, tarif: 170000 });
-    saveState();
-    if (GasClient.isConfigured()) {
-      GasClient.addKegiatan({ id, kode, nama, timPengampu, tarif: 170000 }).catch((err) => {
-        showToast('Gagal sinkron kegiatan ke GAS: ' + err.message, 'error');
-      });
-    }
-    document.getElementById('mk-kode').value = '';
-    document.getElementById('mk-nama').value = '';
-    refreshAll();
-    AudioEngine.success();
-    showToast('Kegiatan baru ditambahkan ke Master_Kegiatan.', 'success');
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+
+    await withButtonLoading(submitBtn, 'MENYIMPAN...', async () => {
+      if (GasClient.isConfigured()) {
+        try {
+          await GasClient.addKegiatan({ id, kode, nama, timPengampu, tarif: 170000 });
+        } catch (err) {
+          if (err.payload && err.payload.ok === false) {
+            AudioEngine.error();
+            showToast(err.message || 'Gagal menambahkan kegiatan ke Spreadsheet.', 'error');
+            return;
+          }
+          showToast('Koneksi GAS gagal, menyimpan kegiatan secara lokal.', 'error');
+        }
+      }
+      state.kegiatan.push({ id, kode, nama, timPengampu, tarif: 170000 });
+      saveState();
+      document.getElementById('mk-kode').value = '';
+      document.getElementById('mk-nama').value = '';
+      refreshAll();
+      AudioEngine.success();
+      showToast('Kegiatan baru ditambahkan ke Master_Kegiatan.', 'success');
+    });
   });
 
   document.getElementById('master-kegiatan-tbody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-del-keg]');
     if (!btn) return;
     const id = btn.dataset.delKeg;
-    state.kegiatan = state.kegiatan.filter(k => k.id !== id);
-    saveState();
-    if (GasClient.isConfigured()) {
-      GasClient.deleteKegiatan(id).catch((err) => {
-        showToast('Gagal sinkron hapus kegiatan ke GAS: ' + err.message, 'error');
-      });
-    }
-    refreshAll();
-    showToast('Kegiatan dihapus dari Master_Kegiatan.', 'info');
+    withButtonLoading(btn, '...', async () => {
+      if (GasClient.isConfigured()) {
+        try {
+          await GasClient.deleteKegiatan(id);
+        } catch (err) {
+          if (err.payload && err.payload.ok === false) {
+            AudioEngine.error();
+            showToast(err.message || 'Gagal menghapus kegiatan dari Spreadsheet.', 'error');
+            return;
+          }
+          showToast('Koneksi GAS gagal, menghapus kegiatan secara lokal.', 'error');
+        }
+      }
+      state.kegiatan = state.kegiatan.filter(k => k.id !== id);
+      saveState();
+      refreshAll();
+      showToast('Kegiatan dihapus dari Master_Kegiatan.', 'info');
+    });
   });
 
   document.getElementById('form-add-peran').addEventListener('submit', async (e) => {
@@ -989,42 +1120,65 @@ function initApp() {
     const deskripsi = document.getElementById('mp-desc').value.trim();
     if (!nama) return;
     const id = 'PRN-' + Date.now().toString().slice(-4);
-    state.peran.push({ id, nama, deskripsi });
-    saveState();
-    if (GasClient.isConfigured()) {
-      GasClient.addPeran({ id, nama, deskripsi }).catch((err) => {
-        showToast('Gagal sinkron peran ke GAS: ' + err.message, 'error');
-      });
-    }
-    document.getElementById('mp-nama').value = '';
-    document.getElementById('mp-desc').value = '';
-    refreshAll();
-    AudioEngine.success();
-    showToast('Peran baru ditambahkan ke Master_Peran.', 'success');
+    const submitBtn = e.currentTarget.querySelector('button[type="submit"]');
+
+    await withButtonLoading(submitBtn, 'MENYIMPAN...', async () => {
+      if (GasClient.isConfigured()) {
+        try {
+          await GasClient.addPeran({ id, nama, deskripsi });
+        } catch (err) {
+          if (err.payload && err.payload.ok === false) {
+            AudioEngine.error();
+            showToast(err.message || 'Gagal menambahkan peran ke Spreadsheet.', 'error');
+            return;
+          }
+          showToast('Koneksi GAS gagal, menyimpan peran secara lokal.', 'error');
+        }
+      }
+      state.peran.push({ id, nama, deskripsi });
+      saveState();
+      document.getElementById('mp-nama').value = '';
+      document.getElementById('mp-desc').value = '';
+      refreshAll();
+      AudioEngine.success();
+      showToast('Peran baru ditambahkan ke Master_Peran.', 'success');
+    });
   });
 
   document.getElementById('master-peran-tbody').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-del-peran]');
     if (!btn) return;
     const id = btn.dataset.delPeran;
-    state.peran = state.peran.filter(r => r.id !== id);
-    saveState();
-    if (GasClient.isConfigured()) {
-      GasClient.deletePeran(id).catch((err) => {
-        showToast('Gagal sinkron hapus peran ke GAS: ' + err.message, 'error');
-      });
-    }
-    refreshAll();
-    showToast('Peran dihapus dari Master_Peran.', 'info');
+    withButtonLoading(btn, '...', async () => {
+      if (GasClient.isConfigured()) {
+        try {
+          await GasClient.deletePeran(id);
+        } catch (err) {
+          if (err.payload && err.payload.ok === false) {
+            AudioEngine.error();
+            showToast(err.message || 'Gagal menghapus peran dari Spreadsheet.', 'error');
+            return;
+          }
+          showToast('Koneksi GAS gagal, menghapus peran secara lokal.', 'error');
+        }
+      }
+      state.peran = state.peran.filter(r => r.id !== id);
+      saveState();
+      refreshAll();
+      showToast('Peran dihapus dari Master_Peran.', 'info');
+    });
   });
 
   // Tab 4 GAS URL & Copy Code.gs
-  document.getElementById('btn-save-gas-url').addEventListener('click', () => {
+  document.getElementById('btn-save-gas-url').addEventListener('click', (e) => {
     ui.gasUrl = document.getElementById('gas-url-input').value.trim();
     localStorage.setItem(GAS_URL_KEY, ui.gasUrl);
     updateBackendBadge();
-    if (ui.gasUrl) syncFromGAS();
-    else showToast('URL dikosongkan. Kembali ke Mode Lokal/Demo.', 'info');
+    if (ui.gasUrl) {
+      withButtonLoading(e.currentTarget, 'MENYINKRONKAN...', () => syncFromGAS({ silent: false }));
+    } else {
+      showToast('URL dikosongkan. Kembali ke Mode Lokal/Demo.', 'info');
+    }
   });
 
   document.getElementById('btn-reset-demo').addEventListener('click', () => {
@@ -1046,9 +1200,25 @@ function initApp() {
     }
   });
 
+  // Auto-sync latar belakang setiap 30 detik & saat tab kembali aktif (multi-user sync)
+  if (!syncState.autoTimer) {
+    syncState.autoTimer = setInterval(() => {
+      if (document.visibilityState === 'visible' && GasClient.isConfigured()) {
+        syncFromGAS({ silent: true });
+      }
+    }, 30000);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && GasClient.isConfigured()) {
+      if (Date.now() - syncState.lastSyncAt > 5000) {
+        syncFromGAS({ silent: true });
+      }
+    }
+  });
+
   refreshAll();
   runSplashScreen();
-  if (GasClient.isConfigured()) syncFromGAS();
+  if (GasClient.isConfigured()) syncFromGAS({ silent: false });
 }
 
 document.addEventListener('DOMContentLoaded', initApp);
