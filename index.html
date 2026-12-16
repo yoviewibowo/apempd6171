@@ -6,7 +6,7 @@
   <title>APEM PD 6171 — BPS Kota Pontianak</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -365,6 +365,45 @@
          TAB 4: MASTER DATA & BACKEND GOOGLE SPREADSHEET
          ================================================================= -->
     <section id="tab-backend" class="tab-panel">
+      <!-- PIN Lock Gate -->
+      <div id="backend-lock-gate" class="px-panel backend-lock-card">
+        <div class="lock-pixel-icon" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 12 12" shape-rendering="crispEdges">
+            <rect x="4" y="1" width="4" height="1" fill="#fbbc04"/>
+            <rect x="3" y="2" width="1" height="3" fill="#fbbc04"/>
+            <rect x="8" y="2" width="1" height="3" fill="#fbbc04"/>
+            <rect x="2" y="5" width="8" height="6" fill="#4285f4"/>
+            <rect x="2" y="5" width="8" height="1" fill="#8ab4f8"/>
+            <rect x="5" y="7" width="2" height="2" fill="#131314"/>
+          </svg>
+        </div>
+        <h2 class="px-panel-title" style="margin-bottom:8px;">AKSES TERKUNCI — MASTER DATA & BACKEND</h2>
+        <p class="lock-desc">
+          Tab ini berisi konfigurasi URL Web App, pengelola Master Kegiatan/Peran, dan kode backend Google Apps Script.
+          Masukkan PIN untuk membuka akses.
+        </p>
+        <form id="backend-lock-form" class="lock-form">
+          <input
+            type="password"
+            id="backend-pin-input"
+            class="px-input"
+            inputmode="numeric"
+            maxlength="12"
+            autocomplete="off"
+            placeholder="Masukkan PIN..."
+            required
+          />
+          <button type="submit" id="btn-unlock-backend" class="px-btn px-btn-primary">BUKA KUNCI</button>
+        </form>
+        <div id="backend-pin-error" class="lock-error" style="display:none;"></div>
+      </div>
+
+      <div id="backend-unlocked-content" style="display:none;">
+        <div class="backend-unlock-bar">
+          <span style="font-size:13px; color:var(--text-secondary);">Status akses: <strong style="color:var(--gem-green);">TERBUKA (SESI INI)</strong></span>
+          <button type="button" id="btn-lock-backend" class="px-btn">KUNCI KEMBALI TAB [4]</button>
+        </div>
+
       <!-- Live Connection Config -->
       <div class="px-panel">
         <div class="px-panel-header">
@@ -859,8 +898,117 @@ function jsonResponse_(obj) {
 }
 </pre>
       </div>
+      </div>
     </section>
   </main>
+
+  <!-- Retro Pixel Footer: Pembawa Kue Apem Hangat 6171 -->
+  <footer class="app-footer">
+    <div class="pixel-stage" aria-label="Animasi pixel karakter membawa kue apem hangat">
+      <!-- Retro Clouds -->
+      <svg class="pixel-cloud cloud-1" width="48" height="20" viewBox="0 0 12 5" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="3" y="0" width="5" height="1" fill="currentColor"/>
+        <rect x="2" y="1" width="8" height="1" fill="currentColor"/>
+        <rect x="0" y="2" width="12" height="2" fill="currentColor"/>
+      </svg>
+      <svg class="pixel-cloud cloud-2" width="40" height="16" viewBox="0 0 10 4" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="2" y="0" width="5" height="1" fill="currentColor"/>
+        <rect x="1" y="1" width="8" height="1" fill="currentColor"/>
+        <rect x="0" y="2" width="10" height="2" fill="currentColor"/>
+      </svg>
+
+      <!-- Pixel Milestone 6171 -->
+      <svg class="pixel-sign" width="38" height="34" viewBox="0 0 13 11" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="1" y="1" width="11" height="6" fill="#282a2c"/>
+        <rect x="1" y="1" width="11" height="1" fill="#4285f4"/>
+        <rect x="2" y="3" width="9" height="3" fill="#1e1f20"/>
+        <rect x="3" y="4" width="2" height="1" fill="#fbbc04"/>
+        <rect x="6" y="4" width="1" height="1" fill="#34a853"/>
+        <rect x="8" y="4" width="2" height="1" fill="#24c1e0"/>
+        <rect x="6" y="7" width="1" height="4" fill="#7c8087"/>
+      </svg>
+
+      <!-- Pixel Bush -->
+      <svg class="pixel-bush" width="42" height="20" viewBox="0 0 14 7" shape-rendering="crispEdges" aria-hidden="true">
+        <rect x="4" y="1" width="6" height="2" fill="#34a853"/>
+        <rect x="2" y="2" width="10" height="3" fill="#34a853"/>
+        <rect x="0" y="4" width="14" height="3" fill="#268740"/>
+        <rect x="4" y="3" width="2" height="1" fill="#6dd58c"/>
+        <rect x="8" y="4" width="2" height="1" fill="#6dd58c"/>
+      </svg>
+
+      <!-- Walking 8-bit Character Carrying Hot Kue Apem -->
+      <button type="button" id="pixel-apem-walker" class="pixel-walker" title="Petugas pembawa kue apem hangat BPS 6171">
+        <svg width="64" height="58" viewBox="0 0 24 22" shape-rendering="crispEdges">
+          <!-- Uap Panas Kue Apem -->
+          <g class="apem-steam steam-a">
+            <rect x="17" y="4" width="1" height="1" fill="#e3e3e3"/>
+            <rect x="18" y="2" width="1" height="2" fill="#ffffff"/>
+          </g>
+          <g class="apem-steam steam-b">
+            <rect x="20" y="5" width="1" height="1" fill="#e3e3e3"/>
+            <rect x="19" y="3" width="1" height="2" fill="#a8abb0"/>
+          </g>
+
+          <!-- Badan & Kepala Karakter (gaya Mario jadul) -->
+          <g class="walker-body">
+            <!-- Topi Biru Gemini -->
+            <rect x="5" y="2" width="6" height="2" fill="#4285f4"/>
+            <rect x="4" y="4" width="9" height="1" fill="#2b6cb0"/>
+            <rect x="7" y="2" width="2" height="1" fill="#ffffff"/>
+
+            <!-- Wajah & Rambut -->
+            <rect x="4" y="5" width="2" height="3" fill="#4a3222"/>
+            <rect x="6" y="5" width="5" height="4" fill="#f8c9a0"/>
+            <rect x="9" y="6" width="1" height="1" fill="#131314"/>
+            <rect x="11" y="6" width="1" height="2" fill="#f8c9a0"/>
+
+            <!-- Baju & Rompi -->
+            <rect x="5" y="9" width="6" height="5" fill="#24c1e0"/>
+            <rect x="6" y="9" width="4" height="5" fill="#4285f4"/>
+            <rect x="6" y="10" width="1" height="3" fill="#fbbc04"/>
+            <rect x="9" y="10" width="1" height="3" fill="#fbbc04"/>
+
+            <!-- Tangan Menahan Nampan -->
+            <rect x="11" y="10" width="3" height="2" fill="#24c1e0"/>
+            <rect x="14" y="10" width="2" height="2" fill="#f8c9a0"/>
+
+            <!-- Nampan / Piring Putih -->
+            <rect x="15" y="11" width="8" height="1" fill="#ffffff"/>
+            <rect x="16" y="12" width="6" height="1" fill="#a8abb0"/>
+
+            <!-- Kue Apem Hangat (Merekah Merah Muda & Emas) -->
+            <rect x="17" y="7" width="4" height="1" fill="#e88792"/>
+            <rect x="16" y="8" width="6" height="2" fill="#d96570"/>
+            <rect x="16" y="10" width="6" height="1" fill="#fbbc04"/>
+            <rect x="18" y="8" width="1" height="1" fill="#f9b5bc"/>
+          </g>
+
+          <!-- Kaki Langkah 1 -->
+          <g class="walker-legs-a">
+            <rect x="5" y="14" width="2" height="4" fill="#1e3a5f"/>
+            <rect x="9" y="14" width="2" height="3" fill="#1e3a5f"/>
+            <rect x="4" y="18" width="3" height="2" fill="#5c3a21"/>
+            <rect x="9" y="17" width="3" height="2" fill="#5c3a21"/>
+          </g>
+          <!-- Kaki Langkah 2 -->
+          <g class="walker-legs-b">
+            <rect x="6" y="14" width="2" height="3" fill="#1e3a5f"/>
+            <rect x="8" y="14" width="2" height="4" fill="#1e3a5f"/>
+            <rect x="5" y="17" width="3" height="2" fill="#5c3a21"/>
+            <rect x="8" y="18" width="4" height="2" fill="#5c3a21"/>
+          </g>
+        </svg>
+      </button>
+
+      <!-- Retro Mario-style Brick & Grass Ground -->
+      <div class="pixel-ground" aria-hidden="true"></div>
+    </div>
+    <div class="footer-caption">
+      <span>APEM PD 6171 — Aplikasi Pemantauan dan Evaluasi Perjalanan Dinas • BPS Kota Pontianak</span>
+      <span class="footer-sub">Kue apem hangat siap menemani koordinasi lapangan BPS 6171</span>
+    </div>
+  </footer>
 
   <!-- Floating Hover Tooltip -->
   <div id="matrix-tooltip" role="tooltip"></div>

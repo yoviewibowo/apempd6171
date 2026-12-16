@@ -28,9 +28,9 @@
   --tile-empty: #222427;
   --tile-empty-hover: #2f333a;
 
-  --font-pixel-title: 'Press Start 2P', monospace;
-  --font-pixel-sub: 'Silkscreen', monospace;
-  --font-pixel-body: 'Pixelify Sans', 'Courier New', monospace;
+  --font-pixel-title: 'Press Start 2P', 'IBM Plex Mono', monospace;
+  --font-pixel-sub: 'IBM Plex Mono', 'Courier New', monospace;
+  --font-pixel-body: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
 }
 
 [data-theme="light"] {
@@ -61,10 +61,11 @@ html, body {
   background-color: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-pixel-body);
-  font-size: 16px;
-  line-height: 1.45;
+  font-size: 14px;
+  line-height: 1.5;
   min-height: 100vh;
   overflow-x: hidden;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Scrollbar pixel */
@@ -415,14 +416,19 @@ main.app-main {
 .kpi-label {
   font-family: var(--font-pixel-sub);
   font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
   color: var(--text-secondary);
   padding-left: 8px;
 }
 .kpi-value {
-  font-family: var(--font-pixel-title);
-  font-size: 18px;
+  font-family: var(--font-pixel-sub);
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.3px;
   color: var(--text-primary);
-  margin-top: 8px;
+  margin-top: 6px;
   padding-left: 8px;
 }
 .kpi-sub {
@@ -1024,3 +1030,203 @@ pre.code-viewer {
 }
 .px-toast.success { border-color: var(--gem-green); }
 .px-toast.error { border-color: var(--gem-coral); }
+
+/* =====================================================================
+   TAB 4 PIN LOCK GATE
+   ===================================================================== */
+.backend-lock-card {
+  max-width: 520px;
+  margin: 28px auto;
+  text-align: center;
+  padding: 28px 24px;
+}
+.lock-pixel-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 14px auto;
+  display: grid;
+  place-items: center;
+  background: var(--bg-surface-2);
+  border: 3px solid var(--border-strong);
+  box-shadow: var(--shadow-hard-sm);
+}
+.lock-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0 auto 18px auto;
+  max-width: 420px;
+}
+.lock-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.lock-form .px-input {
+  flex: 1;
+  min-width: 180px;
+  font-family: var(--font-pixel-sub);
+  letter-spacing: 2px;
+  text-align: center;
+}
+.lock-error {
+  margin-top: 12px;
+  padding: 8px 12px;
+  border: 2px solid var(--gem-coral);
+  background: rgba(217, 101, 112, 0.14);
+  color: var(--gem-coral);
+  font-family: var(--font-pixel-sub);
+  font-size: 12px;
+  font-weight: 600;
+}
+.backend-unlock-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  background: var(--bg-surface);
+  border: 2px solid var(--gem-green);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+/* =====================================================================
+   RETRO PIXEL FOOTER (Karakter 8-bit Membawa Kue Apem Hangat)
+   ===================================================================== */
+footer.app-footer {
+  margin-top: 28px;
+  border-top: 3px solid var(--border-pixel);
+  background: var(--bg-surface);
+}
+.pixel-stage {
+  position: relative;
+  height: 92px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-surface) 82%);
+  border-bottom: 2px solid var(--border-pixel);
+}
+.pixel-cloud {
+  position: absolute;
+  top: 12px;
+  color: var(--border-strong);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.pixel-cloud.cloud-1 {
+  animation: cloudDrift 34s linear infinite;
+}
+.pixel-cloud.cloud-2 {
+  top: 24px;
+  opacity: 0.3;
+  animation: cloudDrift 48s linear infinite reverse;
+}
+.pixel-sign {
+  position: absolute;
+  bottom: 18px;
+  left: 16%;
+  pointer-events: none;
+}
+.pixel-bush {
+  position: absolute;
+  bottom: 18px;
+  right: 18%;
+  pointer-events: none;
+}
+.pixel-ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  border-top: 4px solid var(--gem-green);
+  background-color: var(--bg-surface-2);
+  background-image:
+    linear-gradient(90deg, var(--border-pixel) 2px, transparent 2px),
+    linear-gradient(0deg, var(--border-pixel) 2px, transparent 2px);
+  background-size: 20px 14px;
+}
+.pixel-walker {
+  position: absolute;
+  bottom: 16px;
+  left: -80px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  z-index: 3;
+  animation: apemWalk 16s linear infinite;
+}
+.pixel-walker svg {
+  display: block;
+  image-rendering: pixelated;
+}
+.walker-body {
+  animation: apemBob 0.38s steps(2, end) infinite;
+}
+.walker-legs-a {
+  animation: apemLegA 0.38s steps(1, end) infinite;
+}
+.walker-legs-b {
+  animation: apemLegB 0.38s steps(1, end) infinite;
+}
+.apem-steam.steam-a {
+  animation: apemSteam 1.1s steps(3, end) infinite;
+}
+.apem-steam.steam-b {
+  animation: apemSteam 1.1s steps(3, end) infinite 0.45s;
+}
+.footer-caption {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-pixel-sub);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.footer-sub {
+  color: var(--text-muted);
+}
+
+@keyframes apemWalk {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(calc(100vw + 160px)); }
+}
+@keyframes apemBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes apemLegA {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes apemLegB {
+  0%, 49% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+@keyframes apemSteam {
+  0% { opacity: 0.25; transform: translateY(2px); }
+  50% { opacity: 0.95; transform: translateY(-1px); }
+  100% { opacity: 0.1; transform: translateY(-4px); }
+}
+@keyframes cloudDrift {
+  0% { left: -60px; }
+  100% { left: calc(100% + 60px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-walker, .walker-body, .walker-legs-a, .walker-legs-b, .apem-steam, .pixel-cloud {
+    animation: none !important;
+  }
+  .pixel-walker {
+    left: 24px;
+  }
+}

@@ -871,6 +871,26 @@ function initMatrixTooltipAndClicks() {
   });
 }
 
+function isBackendUnlocked() {
+  try {
+    return sessionStorage.getItem(BACKEND_UNLOCK_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function renderBackendLockState() {
+  const gate = document.getElementById('backend-lock-gate');
+  const content = document.getElementById('backend-unlocked-content');
+  const errEl = document.getElementById('backend-pin-error');
+  if (!gate || !content) return;
+
+  const unlocked = isBackendUnlocked();
+  gate.style.display = unlocked ? 'none' : 'block';
+  content.style.display = unlocked ? 'block' : 'none';
+  if (errEl) errEl.style.display = 'none';
+}
+
 function initApp() {
   // Month / Year selectors
   const mSel = document.getElementById('matrix-month');
@@ -897,6 +917,12 @@ function initApp() {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       tab.classList.add('active');
       document.getElementById(tab.dataset.tab).classList.add('active');
+      if (tab.dataset.tab === 'tab-backend') {
+        renderBackendLockState();
+        if (!isBackendUnlocked()) {
+          setTimeout(() => document.getElementById('backend-pin-input')?.focus(), 40);
+        }
+      }
     });
   });
 
@@ -1169,6 +1195,46 @@ function initApp() {
     });
   });
 
+  // Tab 4 PIN Lock Gate
+  document.getElementById('backend-lock-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pinInput = document.getElementById('backend-pin-input');
+    const errEl = document.getElementById('backend-pin-error');
+    const entered = pinInput.value.trim();
+
+    if (verifyBackendPin(entered)) {
+      try {
+        sessionStorage.setItem(BACKEND_UNLOCK_KEY, '1');
+      } catch (err) {}
+      pinInput.value = '';
+      renderBackendLockState();
+      AudioEngine.success();
+      showToast('Akses Tab [4] Master Data & Backend dibuka.', 'success');
+    } else {
+      AudioEngine.error();
+      errEl.textContent = 'PIN tidak sesuai. Silakan coba lagi.';
+      errEl.style.display = 'block';
+      pinInput.select();
+    }
+  });
+
+  document.getElementById('btn-lock-backend').addEventListener('click', () => {
+    try {
+      sessionStorage.removeItem(BACKEND_UNLOCK_KEY);
+    } catch (err) {}
+    renderBackendLockState();
+    showToast('Tab [4] Master Data & Backend dikunci kembali.', 'info');
+  });
+
+  // Footer Pixel Walker Easter Egg
+  const walkerBtn = document.getElementById('pixel-apem-walker');
+  if (walkerBtn) {
+    walkerBtn.addEventListener('click', () => {
+      AudioEngine.success();
+      showToast('Kue apem hangat siap menemani tugas lapangan BPS Kota Pontianak (6171).', 'success');
+    });
+  }
+
   // Tab 4 GAS URL & Copy Code.gs
   document.getElementById('btn-save-gas-url').addEventListener('click', (e) => {
     ui.gasUrl = document.getElementById('gas-url-input').value.trim();
@@ -1217,6 +1283,7 @@ function initApp() {
   });
 
   refreshAll();
+  renderBackendLockState();
   runSplashScreen();
   if (GasClient.isConfigured()) syncFromGAS({ silent: false });
 }

@@ -4,7 +4,33 @@
    ===================================================================== */
 const STORAGE_KEY = 'apem_pd_6171_state_v1';
 const GAS_URL_KEY = 'apem_pd_6171_gas_url';
+const BACKEND_UNLOCK_KEY = 'apem_pd_6171_backend_unlocked';
 const BUDGET_TARGET = 15000000;
+
+/**
+ * Hash PIN Tab [4] MASTER DATA & BACKEND (default PIN: 6171).
+ * Untuk mengganti PIN, jalankan hashBackendPin('PIN_BARU') di console browser
+ * lalu ganti nilai BACKEND_PIN_HASH di bawah ini.
+ */
+const BACKEND_PIN_HASH = '0cca65b2717f515b';
+
+function hashBackendPin(pin) {
+  const input = 'apem6171:' + String(pin || '').trim();
+  let h1 = 0x811c9dc5;
+  let h2 = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= (c + i + 17);
+    h2 = Math.imul(h2, 0x01000193);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+function verifyBackendPin(pin) {
+  return hashBackendPin(pin) === BACKEND_PIN_HASH;
+}
 
 /**
  * Opsional: Tempel URL Web App Google Apps Script hasil Deploy di sini
